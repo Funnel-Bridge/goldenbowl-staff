@@ -605,7 +605,12 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       if (res[0].error) throw res[0].error;
       if (res[1].error) throw res[1].error;
       var prev = state.known;
+      var prevWa = {};
+      state.orders.forEach(function(o){ prevWa[o.id] = o.waStatus; });
       state.orders = (res[0].data || []).map(mapOrder);
+      var waFailed = state.orders.filter(function(o){
+        return /^FAILED/.test(o.waStatus) && prevWa[o.id] !== undefined && !/^FAILED/.test(prevWa[o.id] || '');
+      }).map(function(o){ return o.id; });
       state.queries = (res[1].data || []).map(mapQuery);
       var pendingIds = state.orders.filter(function(o){ return o.status === 'PENDING'; }).map(function(o){ return o.id; });
       var fresh = [];
@@ -615,6 +620,9 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       if (fresh.length){
         chime(); flash();
         toast('🔔 New order' + (fresh.length > 1 ? 's' : '') + ': #' + fresh.join(', #'));
+      } else if (waFailed.length){
+        chime();
+        toast('⚠️ WhatsApp update for order #' + waFailed.join(', #') + ' did not reach the customer. Tap Resend WhatsApp.', 8000);
       }
       setLive(true);
     }).catch(function(err){
@@ -723,6 +731,8 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
         if (x.waStatus === 'SENT') wa = '<div class="wa-ok">✓ Customer notified on WhatsApp</div>';
         else if (x.waStatus === 'QUEUED') wa = '<div class="wa-wait">Sending WhatsApp to the customer…</div>';
         else if (x.waStatus) wa = '<div class="wa-warn">Customer not messaged: ' + esc(x.waStatus === 'NOT CONNECTED' ? 'WhatsApp not connected yet' : x.waStatus.replace(/^FAILED:\s*/, '')) + '</div>';
+        if (/^FAILED/.test(x.waStatus) || (x.waStatus === 'NOT CONNECTED' && state.waConnected))
+          wa += '<button class="btn btn-ghost" type="button" data-act="resend" data-id="' + x.id + '">📲 Resend WhatsApp</button>';
       }
       foot = '<div class="c-foot" style="flex-direction:column;gap:8px"><div class="decided">' + info + '</div>' + wa +
              '<button class="btn btn-ghost" type="button" data-act="print" data-id="' + x.id + '">🖨️ Print</button></div>';
@@ -843,6 +853,18 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     if (act === 'approve') return askApprove(t.dataset.id);
     if (act === 'reject') return askReject(t.dataset.id);
     if (act === 'print') return printOrder(t.dataset.id);
+    if (act === 'resend'){
+      var ro = find(t.dataset.id); if (!ro) return;
+      t.disabled = true;
+      sb.rpc('resend_whatsapp', { p_order_id: ro.dbId }).then(function(res){
+        if (res.error) throw res.error;
+        var r = res.data;
+        if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not resend'), 5000); refresh(); return; }
+        toast(r.sent ? '📲 Sending the WhatsApp update for #' + ro.id + ' again' : '⚠️ WhatsApp not sent: ' + (r.sendError || 'not connected'), 5000);
+        refresh();
+      }).catch(function(err){ t.disabled = false; toast('⚠️ ' + errText(err), 5000); });
+      return;
+    }
     if (act === 'resolve'){
       t.disabled = true;
       sb.rpc('resolve_query', { p_query_id: Number(t.dataset.id) }).then(function(res){

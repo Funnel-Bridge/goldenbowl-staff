@@ -549,7 +549,8 @@ td .itm-more{color:var(--muted);font-size:12px}
     rejected: ['Kitchen rejected', 'bad'],
     cancelled: ['Customer cancelled', 'bad'],
     whatsapp_sent: ['Customer got the WhatsApp update', 'ok'],
-    whatsapp_failed: ['WhatsApp update failed', 'bad']
+    whatsapp_failed: ['WhatsApp update failed', 'bad'],
+    whatsapp_resend: ['Staff resent the WhatsApp update', '']
   };
   function openOrder(id){
     var o = S.orders.filter(function(x){ return x.id === Number(id); })[0]; if (!o) return;
