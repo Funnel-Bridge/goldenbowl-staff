@@ -135,8 +135,19 @@ td .itm-more{color:var(--muted);font-size:12px}
 .ilist{list-style:none;display:flex;flex-direction:column;gap:6px;background:var(--panel2);border-radius:12px;padding:12px 14px}
 .ilist li{display:flex;gap:10px}
 .ilist .q{color:var(--accent);font-weight:700;min-width:28px}
+.ilist .lt{margin-left:auto;color:var(--muted);white-space:nowrap;padding-left:8px}
+.menu-lnk{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px dashed var(--line2);text-decoration:none;color:var(--text);margin-left:auto}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
 .tot b{font-family:var(--display);font-size:24px}
+.knote{background:var(--ok-bg);border-left:3px solid var(--ok);border-radius:10px;padding:8px 10px;font-size:13.5px;margin-top:8px}
+.convo{display:flex;flex-direction:column;gap:6px}
+.cm{max-width:88%;padding:7px 10px;border-radius:12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line)}
+.cm .w{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;white-space:normal}
+.cm.customer{align-self:flex-start;background:var(--panel2)}
+.cm.ai,.cm.system{align-self:flex-end;border-style:dashed;color:var(--muted)}
+.cm.staff{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-color:transparent}
+.cm.staff .w{color:inherit;opacity:.75}
+.cm-note{align-self:center;font-size:11.5px;color:var(--muted)}
 .note{background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:10px;padding:8px 10px;font-size:13.5px}
 .tl{list-style:none;position:relative;padding-left:22px;display:flex;flex-direction:column;gap:14px}
 .tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
@@ -255,7 +266,7 @@ td .itm-more{color:var(--muted);font-size:12px}
   <main class="wrap">
     <div id="ordersView">
       <div class="tbl-box"><table>
-        <thead><tr><th>Order</th><th>Restaurant</th><th>Customer</th><th>Type</th><th>Items</th><th style="text-align:right">Subtotal</th><th>Sent to kitchen</th><th>Kitchen decided</th><th>Response</th><th>Status</th></tr></thead>
+        <thead><tr><th>Order</th><th>Restaurant</th><th>Customer</th><th>Type</th><th>Items</th><th style="text-align:right">Total</th><th>Sent to kitchen</th><th>Kitchen decided</th><th>Response</th><th>Status</th></tr></thead>
         <tbody id="oBody"></tbody>
       </table></div>
       <div class="cards" id="oCards"></div>
@@ -407,7 +418,8 @@ td .itm-more{color:var(--muted);font-size:12px}
                   '<button type="button" data-ordpause="' + r.id + '" data-min="0">Pause until reopened</button>'
                 : '<span class="ost paused">🔴 Paused' + (o.reopenAt ? ' until ' + esc(o.reopenAt) : '') + '</span>' +
                   (o.pausedBy ? '<span class="d">by ' + esc(o.pausedBy) + '</span>' : '') +
-                  '<button type="button" class="go" data-ordopen="' + r.id + '">▶ Reopen</button>') + '</div>';
+                  '<button type="button" class="go" data-ordopen="' + r.id + '">▶ Reopen</button>') +
+        '<a class="menu-lnk" href="../' + (r.id === 'golden_bowl' ? 'golden-bowl' : r.id) + '/menu/">📋 Menu and taxes</a></div>';
     }).join('');
   }
   function refreshAccess(){
@@ -453,12 +465,22 @@ td .itm-more{color:var(--muted);font-size:12px}
     });
   }
 
+  function charged(o){ return o.final_total != null ? o.final_total : (o.subtotal || 0); }
+  function taxOf(o){ return (o.taxes || []).reduce(function(a, t){ return a + Number(t.amount || 0); }, 0); }
+  // Small line under the total: tax included, and the first quote when the kitchen changed the bill.
+  function totalNote(o){
+    var h = '', tax = taxOf(o);
+    if (tax) h += '<div class="who2">incl. tax ' + money(tax) + '</div>';
+    var quoted = o.quoted_total != null ? o.quoted_total : (o.final_total != null ? o.subtotal : null);
+    if (quoted != null && quoted !== charged(o) && (o.staff_edited_at || o.quoted_total == null)) h += '<div class="who2">was ' + money(quoted) + '</div>';
+    return h;
+  }
   function render(){
     var list = filtered().sort(function(a, b){ return Date.parse(b.created_at) - Date.parse(a.created_at); });
     var all = S.orders;
     var c = function(s){ return all.filter(function(o){ return o.status === s; }).length; };
     var approved = all.filter(function(o){ return o.status === 'APPROVED'; });
-    var sales = approved.reduce(function(a, o){ return a + (o.subtotal || 0); }, 0);
+    var sales = approved.reduce(function(a, o){ return a + charged(o); }, 0);
     var decided = all.filter(function(o){ return o.decided_at; });
     var resp = decided.map(respMs).filter(function(x){ return x != null && x >= 0; });
     var avg = resp.length ? resp.reduce(function(a, b){ return a + b; }, 0) / resp.length : null;
@@ -497,7 +519,7 @@ td .itm-more{color:var(--muted);font-size:12px}
           '<td>' + esc(o.customer_name) + '<div class="d">' + esc(prettyPhone(o.wa_phone)) + '</div></td>' +
           '<td>' + esc(o.order_type) + '</td>' +
           '<td><div class="itm">' + first + more + '</div></td>' +
-          '<td class="num">' + money(o.subtotal) + '</td>' +
+          '<td class="num">' + money(charged(o)) + totalNote(o) + '</td>' +
           '<td><span class="t">' + tm(o.created_at) + '</span></td>' +
           '<td><span class="t">' + (o.decided_at ? tm(o.decided_at) : o.cancelled_at ? tm(o.cancelled_at) : '') + '</span>' + (o.decided_by_email ? '<div class="d">' + esc(o.decided_by_email) + '</div>' : '') + '</td>' +
           '<td><span class="resp ' + rc + '">' + (r == null ? '' : dur(r)) + '</span></td>' +
@@ -506,7 +528,7 @@ td .itm-more{color:var(--muted);font-size:12px}
       $('oCards').innerHTML = list.map(function(o){
         var r = respMs(o);
         return '<div class="ocard" data-oid="' + o.id + '"><div class="r1"><div class="oid">#' + o.order_no + '</div>' + rtag(o.restaurant_id) + '<span class="badge st-' + o.status + '">' + o.status + '</span></div>' +
-          '<div class="r2"><span>' + esc(o.customer_name) + ' · ' + esc(o.order_type) + '</span><b>' + money(o.subtotal) + '</b></div>' +
+          '<div class="r2"><span>' + esc(o.customer_name) + ' · ' + esc(o.order_type) + '</span><b>' + money(charged(o)) + '</b></div>' +
           '<div class="itm">' + esc(splitItems(o.items).map(function(i){ return (i.q ? i.q + ' ' : '') + i.name; }).join(', ')) + '</div>' +
           '<div class="times"><div><span>Sent to kitchen</span><b>' + (multiDay ? esc(dayLabel(o.business_day)) + ' ' : '') + tm(o.created_at) + '</b></div>' +
           '<div><span>' + (o.status === 'CANCELLED' ? 'Cancelled' : 'Decided') + '</span><b>' + (o.decided_at ? tm(o.decided_at) : o.cancelled_at ? tm(o.cancelled_at) : '-') + '</b></div>' +
@@ -550,19 +572,52 @@ td .itm-more{color:var(--muted);font-size:12px}
     cancelled: ['Customer cancelled', 'bad'],
     whatsapp_sent: ['Customer got the WhatsApp update', 'ok'],
     whatsapp_failed: ['WhatsApp update failed', 'bad'],
-    whatsapp_resend: ['Staff resent the WhatsApp update', '']
+    whatsapp_resend: ['Staff resent the WhatsApp update', ''],
+    kitchen_edited: ['Kitchen changed the items or the bill', 'warn']
   };
   function openOrder(id){
     var o = S.orders.filter(function(x){ return x.id === Number(id); })[0]; if (!o) return;
     $('drTitle').textContent = '#' + o.order_no;
     $('drBody').innerHTML = detailHtml(o, null);
     $('backdrop').classList.add('show'); $('drawer').classList.add('show');
-    sb.from('order_events').select('event,actor,detail,at').eq('order_id', o.id).order('at', { ascending: true }).then(function(r){
-      if (!r.error && $('drawer').classList.contains('show')) $('drBody').innerHTML = detailHtml(o, r.data || []);
+    var start = new Date(Date.parse(o.created_at) - 3 * 3600e3).toISOString();
+    var end = new Date(Date.parse(o.decided_at || o.created_at) + 12 * 3600e3).toISOString();
+    Promise.all([
+      sb.from('order_events').select('event,actor,detail,at').eq('order_id', o.id).order('at', { ascending: true }),
+      sb.from('messages').select('sender,body,staff_email,wa_status,created_at').eq('restaurant_id', o.restaurant_id).eq('wa_phone', o.wa_phone)
+        .gte('created_at', start).lte('created_at', end).order('id', { ascending: true }).limit(150)
+    ]).then(function(r){
+      if (!r[0].error && $('drawer').classList.contains('show') && $('drTitle').textContent === '#' + o.order_no)
+        $('drBody').innerHTML = detailHtml(o, r[0].data || [], r[1].error ? null : (r[1].data || []));
     });
   }
-  function detailHtml(o, events){
-    var items = splitItems(o.items).map(function(i){ return '<li><span class="q">' + esc(i.q) + '</span><span>' + esc(i.name) + '</span></li>'; }).join('');
+  function convoHtml(o, msgs){
+    if (msgs === undefined) return '<div class="d">Loading conversation…</div>';
+    if (msgs === null) return '<div class="d">Conversation not available.</div>';
+    if (!msgs.length) return '<div class="d">No WhatsApp messages saved around this order.</div>';
+    return '<div class="convo">' + msgs.map(function(m){
+      var t = new Date(m.created_at).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+      if (m.sender === 'note') return '<div class="cm-note">' + esc(m.body) + ' · ' + esc(t) + '</div>';
+      var who = m.sender === 'customer' ? esc(o.customer_name) : m.sender === 'ai' ? '🤖 AI' : m.sender === 'system' ? '📦 Order update' : '🙋 ' + esc(m.staff_email || 'Staff');
+      var st = m.sender === 'staff' ? (m.wa_status === 'SENT' ? ' · ✓ delivered' : m.wa_status ? ' · ' + esc(m.wa_status.slice(0, 40)) : '') : '';
+      return '<div class="cm ' + m.sender + '"><span class="w">' + who + ' · ' + esc(t) + st + '</span>' + esc(m.body) + '</div>';
+    }).join('') + '</div>';
+  }
+  function detailHtml(o, events, msgs){
+    var items = Array.isArray(o.lines) ? o.lines.map(function(l){
+      return '<li><span class="q">' + esc(l.qty) + 'x</span><span>' + esc(l.name) + (l.detail ? ' (' + esc(l.detail) + ')' : '') + '</span><span class="lt">' + money(l.total) + '</span></li>';
+    }).join('') : splitItems(o.items).map(function(i){ return '<li><span class="q">' + esc(i.q) + '</span><span>' + esc(i.name) + '</span></li>'; }).join('');
+    var taxes = Array.isArray(o.taxes) ? o.taxes : [], adj = Number(o.adjustment || 0);
+    var bill = '';
+    if (taxes.length || adj || o.final_total != null){
+      bill += '<div class="tot"><span class="d">Subtotal</span><span>' + money(o.subtotal) + '</span></div>';
+      taxes.forEach(function(t){ bill += '<div class="tot"><span class="d">' + esc(t.label || t.name) + '</span><span>' + money(t.amount) + '</span></div>'; });
+      if (adj < 0) bill += '<div class="tot"><span class="d">Discount by the kitchen</span><span>' + money(-adj) + '</span></div>';
+      if (adj > 0) bill += '<div class="tot"><span class="d">Extra charge by the kitchen</span><span>' + money(adj) + '</span></div>';
+    }
+    bill += '<div class="tot"><span class="d">Total charged</span><b>' + money(charged(o)) + '</b></div>';
+    if (o.quoted_total != null && o.quoted_total !== charged(o)) bill += '<div class="tot"><span class="d">Customer was first quoted</span><span>' + money(o.quoted_total) + '</span></div>';
+    if (o.staff_edited_at) bill += '<div class="d" style="font-size:12.5px;margin-top:4px">✏️ Changed by ' + esc(o.staff_edited_by || 'the kitchen') + '</div>';
     var addr = o.order_type === 'Delivery' && o.address ? (/^https?:/i.test(o.address) ? '<a href="' + esc(o.address) + '" target="_blank" rel="noopener">Location pin</a>' : esc(o.address)) : (o.order_type === 'Takeaway' ? 'Takeaway' : '');
     var tl = '';
     if (events === null) tl = '<div class="d">Loading timeline…</div>';
@@ -574,11 +629,21 @@ td .itm-more{color:var(--muted);font-size:12px}
         var extra = '';
         if (e.event === 'approved' && e.detail && e.detail.eta) extra = ' · ready in ' + esc(e.detail.eta);
         if (e.event === 'rejected' && e.detail && e.detail.reason) extra = ' · ' + esc(e.detail.reason);
+        if ((e.event === 'approved' || e.event === 'rejected') && e.detail){
+          if (e.detail.total != null) extra += ' · total changed to ' + money(e.detail.total) + ' (was ' + money(e.detail.before_total) + ')';
+          if (e.detail.note) extra += ' · note: “' + esc(e.detail.note) + '”';
+        }
         if (e.event === 'edited' && e.detail) extra = '<div class="who2">Was: ' + esc(e.detail.before_items || '') + ' (' + money(e.detail.before_subtotal) + ')</div>';
+        if (e.event === 'kitchen_edited' && e.detail){
+          extra = '<div class="who2">Total ' + money(e.detail.before_total) + ' → ' + money(e.detail.total) + '</div>' +
+            (e.detail.before_items !== e.detail.items ? '<div class="who2">Was: ' + esc(e.detail.before_items || '') + '</div><div class="who2">Now: ' + esc(e.detail.items || '') + '</div>' : '') +
+            (e.detail.note ? '<div class="who2">Note: “' + esc(e.detail.note) + '”</div>' : '');
+        }
+        if (e.event === 'approved' && e.detail && e.detail.items) extra += '<div class="who2">Items changed to: ' + esc(e.detail.items) + '</div>';
         if (e.event === 'whatsapp_failed' && e.detail) extra = '<div class="who2">' + esc(e.detail.result || '') + '</div>';
         var gap = (e.event === 'approved' || e.event === 'rejected') ? '<div class="gap-pill">⏱ ' + dur(Date.parse(e.at) - Date.parse(placedAt)) + ' after it reached the kitchen</div>' : '';
-        return '<li class="' + meta[1] + '"><div class="when">' + esc(dt(e.at)) + ' · ' + esc(new Date(e.at).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' })) + '</div><div class="what">' + meta[0] + (e.event === 'edited' || e.event === 'whatsapp_failed' ? '' : extra) + '</div>' +
-          (e.event === 'edited' || e.event === 'whatsapp_failed' ? extra : '') +
+        return '<li class="' + meta[1] + '"><div class="when">' + esc(dt(e.at)) + ' · ' + esc(new Date(e.at).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' })) + '</div><div class="what">' + meta[0] + (e.event === 'edited' || e.event === 'kitchen_edited' || e.event === 'whatsapp_failed' ? '' : extra) + '</div>' +
+          (e.event === 'edited' || e.event === 'kitchen_edited' || e.event === 'whatsapp_failed' ? extra : '') +
           (e.actor && e.actor !== 'System' ? '<div class="who2">by ' + esc(e.actor) + '</div>' : '') + gap + '</li>';
       }).join('') + '</ul>';
     }
@@ -593,19 +658,24 @@ td .itm-more{color:var(--muted);font-size:12px}
       '</div></div>' +
       '<div class="sec"><h3>What was ordered</h3><ul class="ilist">' + items + '</ul>' +
         (o.notes ? '<div class="note" style="margin-top:8px">📝 ' + esc(o.notes) + '</div>' : '') +
-        '<div class="tot"><span class="d">Subtotal</span><b>' + money(o.subtotal) + '</b></div></div>' +
-      '<div class="sec"><h3>Timeline</h3>' + tl + '</div>';
+        bill +
+        (o.staff_note ? '<div class="knote">💬 Kitchen note to the customer: ' + esc(o.staff_note) + '</div>' : '') + '</div>' +
+      '<div class="sec"><h3>Timeline</h3>' + tl + '</div>' +
+      '<div class="sec"><h3>WhatsApp conversation</h3>' + convoHtml(o, msgs) + '</div>';
   }
   function closeDrawer(){ $('backdrop').classList.remove('show'); $('drawer').classList.remove('show'); }
 
   /* ── CSV ── */
   function csv(){
     var head = ['Order number', 'Restaurant', 'Business day', 'Customer', 'WhatsApp', 'Contact phone', 'Type', 'Address', 'Items', 'Subtotal (Rs)', 'Notes',
-      'Status', 'Sent to kitchen', 'Kitchen decided', 'Response (minutes)', 'Ready in', 'Reject reason', 'Decided by', 'Edited at', 'Cancelled at', 'WhatsApp update'];
+      'Status', 'Sent to kitchen', 'Kitchen decided', 'Response (minutes)', 'Ready in', 'Reject reason', 'Decided by', 'Edited at', 'Cancelled at', 'WhatsApp update', 'Total charged (Rs)', 'Kitchen note', 'Tax (Rs)', 'Taxes', 'Discount or extra (Rs)', 'Changed by kitchen'];
     var rows = filtered().sort(function(a, b){ return Date.parse(a.created_at) - Date.parse(b.created_at); }).map(function(o){
       var r = respMs(o);
       return [o.order_no, restName(o.restaurant_id), o.business_day, o.customer_name, prettyPhone(o.wa_phone), o.contact_phone, o.order_type, o.address, o.items, o.subtotal, o.notes,
-        o.status, stamp(o.created_at), stamp(o.decided_at), r == null ? '' : (r / 60000).toFixed(1), o.eta, o.reject_reason, o.decided_by_email, stamp(o.edited_at), stamp(o.cancelled_at), o.wa_status];
+        o.status, stamp(o.created_at), stamp(o.decided_at), r == null ? '' : (r / 60000).toFixed(1), o.eta, o.reject_reason, o.decided_by_email, stamp(o.edited_at), stamp(o.cancelled_at), o.wa_status, charged(o), o.staff_note || '',
+        (o.taxes || []).reduce(function(a, t){ return a + Number(t.amount || 0); }, 0),
+        (o.taxes || []).map(function(t){ return (t.label || t.name) + ' ' + t.amount; }).join('; '),
+        Number(o.adjustment || 0), o.staff_edited_by || ''];
     });
     var text = [head].concat(rows).map(function(row){
       return row.map(function(v){ v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',');

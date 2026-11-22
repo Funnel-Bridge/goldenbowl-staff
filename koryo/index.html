@@ -46,7 +46,7 @@ header,section,nav,main,.foot{position:relative;z-index:1}
 .dot.on{background:var(--ok);box-shadow:0 0 0 0 rgba(61,190,126,.6);animation:pulse 2s infinite}
 .dot.off{background:var(--warn)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,190,126,.55)}70%{box-shadow:0 0 0 8px rgba(61,190,126,0)}100%{box-shadow:0 0 0 0 rgba(61,190,126,0)}}
-.icon-btn{padding:8px 13px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--panel);color:var(--text)}
+.icon-btn{padding:8px 13px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--panel);color:var(--text);text-decoration:none}
 .icon-btn.on{border-color:var(--accent);color:var(--accent)}
 .clock{font-family:var(--font-display);font-size:24px;color:var(--accent);letter-spacing:.04em;min-width:110px;text-align:right}
 
@@ -150,6 +150,119 @@ header,section,nav,main,.foot{position:relative;z-index:1}
 .reason{text-align:left;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:15px}
 .reason.sel{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
 .sheet .actions{display:flex;gap:10px}
+.sheet .field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.sheet .field input,.sheet .field textarea,.chat-input textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;font-size:15px;outline:none;resize:vertical;width:100%}
+.sheet .field input:focus,.sheet .field textarea:focus,.chat-input textarea:focus{border-color:var(--accent)}
+.sheet .field-row{display:grid;grid-template-columns:130px 1fr;gap:10px}
+.c-total s{opacity:.6;margin-left:6px;letter-spacing:0;text-transform:none;font-size:13px}
+.knote{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--ok-bg);border-left:3px solid var(--ok)}
+.chat-sheet{width:min(580px,calc(100vw - 28px));height:min(740px,calc(100vh - 40px));display:flex;flex-direction:column;padding-bottom:14px}
+.chat-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.chat-head .btn{flex:0 0 auto;padding:8px 12px}
+.chat-head .sub{margin-bottom:10px}
+.chat-mode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin-bottom:8px}
+.chat-mode.human{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.chat-mode .btn{flex:0 0 auto;padding:8px 12px;font-size:13px}
+.chat-warn{font-size:12px;color:var(--warn);min-height:0}
+.chat-warn:empty{display:none}
+.chat-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px 2px 10px;min-height:120px}
+.msg{max-width:84%;padding:9px 12px;border-radius:14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .who{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;white-space:normal}
+.msg.customer{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.ai,.msg.system{align-self:flex-end;border:1px dashed var(--line);border-bottom-right-radius:4px;color:var(--muted)}
+.msg.staff{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-bottom-right-radius:4px}
+.msg.staff .who{color:inherit;opacity:.75}
+.msg .st{display:block;font-size:11px;margin-top:4px;opacity:.85;white-space:normal}
+.msg-note{align-self:center;font-size:12px;color:var(--muted);text-align:center;padding:2px 10px}
+.chat-input{display:flex;gap:8px;align-items:flex-end}
+.chat-input textarea{flex:1;min-height:48px;max-height:140px}
+.chat-input .btn{flex:0 0 auto;padding:13px 18px}
+.chat-list{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+.chat-row{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);color:var(--text);font:inherit}
+.chat-row.human{border-color:var(--accent)}
+.chat-row .l{min-width:0;flex:1}
+.chat-row .n{font-weight:600}
+.chat-row .n small{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.chat-row .p{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--muted);flex:0 0 auto}
+.unread{background:var(--bad);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+@media (max-width:820px){ .sheet.chat-sheet{height:90vh;width:100%} .sheet .field-row{grid-template-columns:1fr} }
+
+/* ── Order editor (approve / edit) ── */
+.sheet.order-sheet{width:min(660px,calc(100vw - 28px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.os-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:20px 22px 6px}
+.os-head .sub{margin-bottom:6px}
+.os-head .btn{flex:0 0 auto;padding:8px 12px}
+.os-body{flex:1;overflow:auto;padding:4px 22px 12px;display:flex;flex-direction:column;gap:10px}
+.os-foot{padding:12px 22px 18px;border-top:1px solid var(--line);background:var(--panel)}
+.os-foot .eta-grid{margin-bottom:10px}
+.os-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:4px}
+.os-hint{font-size:12.5px;color:var(--warn);letter-spacing:0;text-transform:none}
+.os-hint:empty{display:none}
+.ed-lines{display:flex;flex-direction:column;gap:8px}
+.ed-line{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto 34px;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.ed-line.noprice{border-color:var(--warn)}
+.ed-name b{display:block;font-size:14.5px;font-weight:600;line-height:1.25}
+.ed-detail{margin-top:5px;width:100%;background:transparent;border:1px dashed var(--line);border-radius:8px;padding:5px 8px;color:var(--text);font:inherit;font-size:12.5px;outline:none}
+.ed-detail:focus{border-color:var(--accent);border-style:solid}
+.ed-qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.ed-qty button{width:36px;height:36px;font-size:20px;line-height:1;color:var(--accent);font-weight:700}
+.ed-qty button:active{background:var(--panel2)}
+.ed-qty span{min-width:30px;text-align:center;font-weight:700;font-size:16px}
+.ed-unit{width:86px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 8px;color:var(--text);font:inherit;font-size:14px;outline:none;text-align:right}
+.ed-unit:focus{border-color:var(--accent)}
+.ed-line.noprice .ed-unit{border-color:var(--warn)}
+.ed-ltotal{min-width:78px;text-align:right;font-weight:600;white-space:nowrap}
+.ed-x{width:34px;height:34px;border-radius:50%;color:var(--bad);border:1px solid var(--line);font-size:14px}
+.ed-addrow{display:flex;gap:8px;flex-wrap:wrap}
+.ed-addrow .btn{flex:1 1 160px;padding:11px 12px;font-size:14px}
+.ed-panel{display:none;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--accent);background:var(--panel2)}
+.ed-panel.show{display:flex}
+.ed-panel input,.ed-panel select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 11px;color:var(--text);font:inherit;font-size:15px;outline:none;min-width:0}
+.ed-panel input:focus,.ed-panel select:focus{border-color:var(--accent)}
+.ed-panel .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ed-panel .row > input{flex:1 1 140px}
+.ed-panel .btn{flex:0 0 auto;padding:10px 14px;font-size:14px}
+.ed-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ed-cats::-webkit-scrollbar{display:none}
+.ed-cats .chip{flex:none;white-space:nowrap;border-color:var(--line)}
+.ed-results{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.ed-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.ed-item .nm{min-width:0;font-size:14px}
+.ed-item .nm small{display:block;color:var(--muted);font-size:11.5px}
+.ed-item .opts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.ed-item .opts button{padding:7px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);border:1px solid rgba(61,190,126,.35);font-size:13px;font-weight:600;white-space:nowrap}
+.ed-item.out{opacity:.55}
+.ed-taxes{display:flex;flex-direction:column;gap:6px}
+.ed-tax{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);font-size:14px}
+.ed-tax .x{color:var(--bad);font-size:13px;padding:4px 8px}
+.ed-tax .amt{margin-left:auto;font-weight:600}
+.ed-quick{display:flex;gap:6px;flex-wrap:wrap}
+.ed-quick button{padding:6px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);font-size:12.5px}
+.ed-sum{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.ed-sum .r{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.ed-sum .r b{color:var(--text);font-weight:600}
+.ed-total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.ed-total span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ed-total .tw{display:flex;align-items:center;gap:8px}
+.ed-total input{width:130px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font-family:var(--font-display);font-size:22px;text-align:right;outline:none}
+.ed-total input:focus,.ed-total input.manual{border-color:var(--accent)}
+.ed-adj{font-size:12.5px;color:var(--accent);text-align:right}
+.ed-adj:empty{display:none}
+.sheet .order-note{margin-bottom:0}
+.c-sub{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.items li .lt{margin-left:auto;color:var(--muted);white-space:nowrap;padding-left:8px}
+.badge.kedit{background:transparent;color:var(--accent);border-color:var(--accent)}
+.c-foot .btn-edit{flex:0 0 auto;padding:13px 14px}
+@media (max-width:820px){
+  .sheet.order-sheet{width:100%;max-height:94vh;border-radius:22px 22px 0 0}
+  .os-head{padding:16px 16px 4px} .os-body{padding:4px 16px 10px} .os-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+  .ed-line{grid-template-columns:auto auto minmax(0,1fr) 34px;row-gap:8px}
+  .ed-name{grid-column:1/-1}
+  .ed-ltotal{text-align:right}
+  .os-foot .eta-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .os-foot .eta{padding:13px 6px;font-size:15px}
+}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);
   padding:12px 18px;border-radius:12px;z-index:30;transition:all .25s;font-size:14px;max-width:calc(100vw - 32px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
@@ -300,6 +413,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     <button class="icon-btn order-switch open" id="orderSwitch" type="button" title="Open or pause new WhatsApp orders">🟢 Taking orders</button>
     <span class="pill" title="Dashboard connection"><span class="dot" id="liveDot"></span><span id="liveTxt">Connecting</span></span>
     <span class="pill" id="waPill" title="WhatsApp messages to customers"><span class="dot" id="waDot"></span><span id="waTxt">WhatsApp</span></span>
+    <a class="icon-btn" href="menu/" id="menuLink" title="Menu, prices and taxes">📋 Menu</a>
     <button class="icon-btn" id="soundBtn" type="button">🔕 Sound off</button>
     <button class="icon-btn" id="signOutBtn" type="button" title="Sign out">⎋ Sign out</button>
   </div>
@@ -323,6 +437,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   <button class="tab" data-tab="APPROVED" type="button">Approved <i id="tApproved">0</i></button>
   <button class="tab" data-tab="ALL" type="button">All today <i id="tAll">0</i></button>
   <button class="tab tab-queries" data-tab="QUERIES" type="button">Queries <i id="tQueries">0</i></button>
+  <button class="tab" data-tab="CHATS" type="button">💬 Chats <i id="tChats">0</i></button>
   <div class="type-filter">
     <button class="chip active" data-type="ALL" type="button">All</button>
     <button class="chip" data-type="Delivery" type="button">🛵 Delivery</button>
@@ -340,16 +455,53 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
 <div class="foot"><span id="who"></span> · <span id="lastRefresh">Waiting for first update</span> · Powered by FunnelBridge.ai</div>
 
 <div class="backdrop" id="backdrop"></div>
-<div class="sheet" id="approveSheet" role="dialog" aria-modal="true">
-  <h4>Approve order <span id="apId"></span></h4>
-  <div class="sub" id="apSub">How long until it is ready? The customer gets this time on WhatsApp.</div>
-  <div class="eta-grid" id="etaGrid"></div>
-  <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button></div>
+<div class="sheet order-sheet" id="approveSheet" role="dialog" aria-modal="true">
+  <div class="os-head">
+    <div><h4><span id="apTitle">Approve order</span> <span id="apId"></span></h4><div class="sub" id="apSub"></div></div>
+    <button class="btn btn-ghost" type="button" data-close>✕ Close</button>
+  </div>
+  <div class="os-body">
+    <div class="os-label"><span>Items</span><span class="os-hint" id="edHint"></span></div>
+    <div class="ed-lines" id="edLines"></div>
+    <div class="ed-addrow">
+      <button class="btn btn-ghost" type="button" id="edAddBtn">➕ Add item from menu</button>
+      <button class="btn btn-ghost" type="button" id="edCustomBtn">✏️ Item not on the menu</button>
+    </div>
+    <div class="ed-panel" id="edPicker">
+      <div class="row"><input id="edSearch" type="search" placeholder="Search the menu, e.g. soup, maki, lime" autocomplete="off"><button class="btn btn-ghost" type="button" id="edPickDone">Done</button></div>
+      <div class="ed-cats" id="edCats"></div>
+      <div class="ed-results" id="edResults"></div>
+    </div>
+    <div class="ed-panel" id="edCustom">
+      <div class="row"><input id="edCName" placeholder="Item name, e.g. Extra raita" maxlength="80"><input id="edCPrice" type="number" inputmode="numeric" min="0" placeholder="Price (Rs)" style="flex:0 1 130px"></div>
+      <div class="row"><input id="edCDetail" placeholder="Details (optional)" maxlength="80"><button class="btn btn-ok" type="button" id="edCAdd">Add</button></div>
+    </div>
+    <div class="os-label"><span>Taxes and charges</span></div>
+    <div class="ed-taxes" id="edTaxes"></div>
+    <div class="ed-quick" id="edQuick"></div>
+    <div class="ed-panel" id="edTaxForm">
+      <div class="row"><input id="edTName" placeholder="Name, e.g. GST" maxlength="40"><input id="edTRate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="How much" style="flex:0 1 120px">
+        <select id="edTKind"><option value="percent">% of bill</option><option value="fixed">Rs fixed</option></select></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" type="button" id="edTCancel">Cancel</button><button class="btn btn-ok" type="button" id="edTAdd">Add</button></div>
+    </div>
+    <div class="ed-sum">
+      <div class="r"><span>Subtotal</span><b id="edSub">Rs 0</b></div>
+      <div id="edTaxRows"></div>
+      <div class="ed-total"><span>Total (Rs)</span><div class="tw"><button class="lnk" type="button" id="edAuto" title="Go back to the calculated total">↺ Auto</button><input id="apTotal" type="number" inputmode="numeric" min="0" step="1"></div></div>
+      <div class="ed-adj" id="edAdj"></div>
+    </div>
+    <label class="field order-note" id="apNoteWrap">Note to customer (optional)<textarea id="apNote" rows="2" maxlength="300" placeholder="e.g. Coke is finished, we are sending Sprite"></textarea></label>
+  </div>
+  <div class="os-foot">
+    <div id="apFootApprove"><div class="os-label" style="margin:0 0 8px"><span id="apEtaLabel">Ready in</span></div><div class="eta-grid" id="etaGrid"></div></div>
+    <div id="apFootEdit" class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-ok" type="button" id="edSave">💾 Save changes</button></div>
+  </div>
 </div>
 <div class="sheet" id="rejectSheet" role="dialog" aria-modal="true">
   <h4>Reject order <span id="rjId"></span></h4>
   <div class="sub">Pick a reason. The customer gets a polite message.</div>
   <div class="reasons" id="reasons"></div>
+  <label class="field">Note to customer (optional)<textarea id="rjNote" rows="2" maxlength="300" placeholder="e.g. We deliver up to Canal Road only"></textarea></label>
   <div class="actions">
     <button class="btn btn-ghost" type="button" data-close>Back</button>
     <button class="btn btn-bad" type="button" id="rjConfirm">❌ Reject order</button>
@@ -367,6 +519,19 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   </div>
   <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button></div>
 </div>
+<div class="sheet chat-sheet" id="chatSheet" role="dialog" aria-modal="true">
+  <div class="chat-head">
+    <div><h4 id="chName">Chat</h4><div class="sub" id="chSub"></div></div>
+    <button class="btn btn-ghost" type="button" data-close>✕ Close</button>
+  </div>
+  <div class="chat-mode" id="chMode"></div>
+  <div class="chat-warn" id="chWarn"></div>
+  <div class="chat-log" id="chLog"></div>
+  <div class="chat-input">
+    <textarea id="chText" rows="2" maxlength="1000" placeholder="Type a message to the customer…"></textarea>
+    <button class="btn btn-ok" id="chSend" type="button">Send</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
@@ -375,11 +540,11 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   var CFG = window.FB_CONFIG || {};
   var RID = 'koryo';
   var RESTAURANT = 'Koryo';
-  var COLS = 'id,order_no,business_day,created_at,customer_name,wa_phone,contact_phone,order_type,address,items,subtotal,notes,status,eta,reject_reason,decided_at,decided_by_email,edited_at,wa_status';
+  var COLS = 'id,order_no,business_day,created_at,customer_name,wa_phone,contact_phone,order_type,address,items,subtotal,notes,status,eta,reject_reason,decided_at,decided_by_email,edited_at,wa_status,final_total,staff_note,lines,taxes,adjustment,quoted_total,staff_edited_at,staff_edited_by';
   var ETAS = ['15 min','20 min','30 min','45 min','1 hour','1.5 hours'];
   var REASONS = ['Item not available','Kitchen is too busy','Outside our delivery area','Restaurant is closing','Other reason'];
   var POLL_MS = 10000;
-  var state = { orders: [], queries: [], tab: 'PENDING', type: 'ALL', known: null, soundOn: false, busy: false, again: false, waConnected: false, current: null, reason: '', info: null, stamp: '', running: false, ordering: { open: true } };
+  var state = { orders: [], queries: [], tab: 'PENDING', type: 'ALL', known: null, soundOn: false, busy: false, again: false, waConnected: false, current: null, reason: '', info: null, stamp: '', running: false, ordering: { open: true }, chats: [], chat: null, unreadTotal: null };
   var sb = null, channel = null, pollTimer = null, infoTimer = null;
   var audioCtx = null, chimeTimer = null;
 
@@ -396,7 +561,11 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     return { dbId: r.id, id: r.order_no, time: timeLabel(r.created_at), createdAt: r.created_at, name: r.customer_name,
       phone: r.wa_phone, contactPhone: r.contact_phone, type: r.order_type, address: r.address, items: r.items,
       total: r.subtotal, notes: r.notes, status: r.status, eta: r.eta, decidedAt: timeLabel(r.decided_at),
-      rejectReason: r.reject_reason, editedAt: timeLabel(r.edited_at), waStatus: r.wa_status || '', decidedBy: r.decided_by_email || '' };
+      rejectReason: r.reject_reason, editedAt: timeLabel(r.edited_at), day: r.business_day, waStatus: r.wa_status || '', decidedBy: r.decided_by_email || '',
+      finalTotal: r.final_total == null ? null : Number(r.final_total), staffNote: r.staff_note || '',
+      lines: Array.isArray(r.lines) ? r.lines : null, taxes: Array.isArray(r.taxes) ? r.taxes : [],
+      adjustment: Number(r.adjustment || 0), quotedTotal: r.quoted_total == null ? null : Number(r.quoted_total),
+      staffEditedAt: timeLabel(r.staff_edited_at), staffEditedBy: r.staff_edited_by || '' };
   }
   function mapQuery(q){
     return { dbId: q.id, id: q.query_no, time: timeLabel(q.created_at), name: q.customer_name, phone: q.wa_phone, inquiry: q.inquiry };
@@ -585,6 +754,11 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       channel = sb.channel('kitchen-' + RID)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: 'restaurant_id=eq.' + RID }, function(){ refresh(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'queries', filter: 'restaurant_id=eq.' + RID }, function(){ refresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'chats', filter: 'restaurant_id=eq.' + RID }, function(){ refresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'restaurant_id=eq.' + RID }, function(p){
+          var m = (p && p.new) || {};
+          if (state.chat && m.wa_phone === state.chat.phone){ if (m.sender === 'customer' && p.eventType === 'INSERT') chime(); loadChat(m.sender === 'customer'); }
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'restaurants', filter: 'id=eq.' + RID }, function(){
           loadInfo().then(function(i){ if (i){ state.ordering = i.ordering || state.ordering; renderSwitch(); } }).catch(function(){});
         })
@@ -601,7 +775,10 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       .or('business_day.eq.' + day + ',status.eq.PENDING').order('id', { ascending: true });
     var qq = sb.from('queries').select('id,query_no,created_at,customer_name,wa_phone,inquiry')
       .eq('restaurant_id', RID).eq('status', 'OPEN').order('id', { ascending: true });
-    Promise.all([oq, qq]).then(function(res){
+    var cq = sb.from('chats').select('wa_phone,customer_name,human_mode,human_by_email,human_until,last_inbound_at,last_message_at,last_preview,unread')
+      .eq('restaurant_id', RID).gte('last_message_at', new Date(Date.now() - 36 * 3600e3).toISOString())
+      .order('last_message_at', { ascending: false }).limit(60);
+    Promise.all([oq, qq, cq]).then(function(res){
       if (res[0].error) throw res[0].error;
       if (res[1].error) throw res[1].error;
       var prev = state.known;
@@ -612,6 +789,11 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
         return /^FAILED/.test(o.waStatus) && prevWa[o.id] !== undefined && !/^FAILED/.test(prevWa[o.id] || '');
       }).map(function(o){ return o.id; });
       state.queries = (res[1].data || []).map(mapQuery);
+      state.chats = res[2].error ? state.chats : (res[2].data || []);
+      var unread = 0, unreadName = '';
+      state.chats.forEach(function(c){ if (chatHuman(c) && c.unread > 0){ unread += c.unread; if (!unreadName) unreadName = c.customer_name; } });
+      var newChat = state.unreadTotal !== null && unread > state.unreadTotal;
+      state.unreadTotal = unread;
       var pendingIds = state.orders.filter(function(o){ return o.status === 'PENDING'; }).map(function(o){ return o.id; });
       var fresh = [];
       if (prev) pendingIds.forEach(function(id){ if (prev.indexOf(id) < 0) fresh.push(id); });
@@ -620,11 +802,15 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       if (fresh.length){
         chime(); flash();
         toast('🔔 New order' + (fresh.length > 1 ? 's' : '') + ': #' + fresh.join(', #'));
+      } else if (newChat){
+        chime();
+        toast('💬 New message from ' + unreadName + '. Open the Chats tab to reply.', 7000);
       } else if (waFailed.length){
         chime();
         toast('⚠️ WhatsApp update for order #' + waFailed.join(', #') + ' did not reach the customer. Tap Resend WhatsApp.', 8000);
       }
       setLive(true);
+      if (state.chat) loadChat(false);
     }).catch(function(err){
       setLive(false, err);
     }).finally(function(){
@@ -668,17 +854,19 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     $('sApproved').textContent = count('APPROVED');
     $('sRejected').textContent = count('REJECTED');
     $('sCancelled').textContent = count('CANCELLED');
-    $('sSales').textContent = money(o.filter(function(x){ return x.status === 'APPROVED'; }).reduce(function(a, x){ return a + (Number(x.total) || 0); }, 0));
+    $('sSales').textContent = money(o.filter(function(x){ return x.status === 'APPROVED'; }).reduce(function(a, x){ return a + (Number(x.finalTotal != null ? x.finalTotal : x.total) || 0); }, 0));
     $('statPending').classList.toggle('hot', pending > 0);
     $('tPending').textContent = pending;
     $('tApproved').textContent = count('APPROVED');
     $('tAll').textContent = o.length;
     $('tQueries').textContent = state.queries.length;
     $('qCount').textContent = state.queries.length;
+    $('tChats').textContent = state.chats.filter(function(c){ return chatHuman(c) || c.unread > 0; }).length;
     document.title = (pending ? '(' + pending + ') ' : '') + RESTAURANT + ' Kitchen';
     $('waDot').className = 'dot ' + (state.waConnected ? 'on' : 'off');
     $('waTxt').textContent = state.waConnected ? 'WhatsApp on' : 'WhatsApp not connected';
 
+    if (state.tab === 'CHATS'){ $('orders').innerHTML = chatListHtml(); renderQueries(); return; }
     var list = o.filter(function(x){
       if (state.type !== 'ALL' && x.type !== state.type) return false;
       if (state.tab === 'PENDING') return x.status === 'PENDING';
@@ -703,8 +891,23 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     renderQueries();
   }
 
+  function charged(x){ return x.finalTotal != null ? x.finalTotal : x.total; }
+  function totalsHtml(x){
+    var h = '';
+    if (x.taxes.length || x.adjustment){
+      h += '<div class="c-sub"><span>Subtotal</span><span>' + money(x.total) + '</span></div>';
+      x.taxes.forEach(function(t){ h += '<div class="c-sub"><span>' + esc(t.label || t.name) + '</span><span>' + money(t.amount) + '</span></div>'; });
+      if (x.adjustment < 0) h += '<div class="c-sub"><span>Discount</span><span>' + money(-x.adjustment) + '</span></div>';
+      if (x.adjustment > 0) h += '<div class="c-sub"><span>Extra charge</span><span>' + money(x.adjustment) + '</span></div>';
+    }
+    var quoted = x.quotedTotal != null ? x.quotedTotal : null;
+    var was = x.staffEditedAt && quoted != null && quoted !== charged(x) ? ' <s>' + money(quoted) + '</s>' : '';
+    return h + '<div class="c-total"><span>Total' + was + '</span><b>' + money(charged(x)) + '</b></div>';
+  }
   function card(x, isFresh){
-    var items = splitItems(x.items).map(function(it){
+    var items = x.lines ? x.lines.map(function(l){
+      return '<li><span class="q">' + esc(l.qty) + 'x</span><span>' + esc(l.name) + (l.detail ? ' (' + esc(l.detail) + ')' : '') + '</span><span class="lt">' + money(l.total) + '</span></li>';
+    }).join('') : splitItems(x.items).map(function(it){
       return '<li><span class="q">' + esc(it.q) + '</span><span>' + esc(it.name) + '</span></li>';
     }).join('');
     var isDel = x.type !== 'Takeaway';
@@ -715,12 +918,13 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       addr = '<div class="c-addr">📍 ' + esc(label) + '<a href="' + esc(url) + '" target="_blank" rel="noopener">Map</a></div>';
     }
     var phone = digits(x.phone), contact = digits(x.contactPhone);
-    var links = '<a class="lnk" href="https://wa.me/' + phone + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
+    var links = '<button class="lnk" type="button" data-act="chat" data-phone="' + phone + '" data-name="' + esc(x.name) + '">💬 Chat</button>' +
                 '<a class="lnk" href="tel:+' + phone + '">📞 ' + esc(prettyPhone(phone)) + '</a>';
     if (contact && contact.slice(-10) !== phone.slice(-10)) links += '<a class="lnk" href="tel:' + contact + '">📞 ' + esc(contact) + '</a>';
     var foot;
     if (x.status === 'PENDING'){
       foot = '<div class="c-foot"><button class="btn btn-bad" type="button" data-act="reject" data-id="' + x.id + '">❌ Reject</button>' +
+             '<button class="btn btn-ghost btn-edit" type="button" data-act="edit" data-id="' + x.id + '" title="Add items, change quantities or prices">✏️ Edit</button>' +
              '<button class="btn btn-ok" type="button" data-act="approve" data-id="' + x.id + '">✅ Approve</button></div>';
     } else {
       var info = x.status === 'APPROVED' ? '<b>Approved</b> ' + esc(x.decidedAt) + (x.eta ? ' · ready in ' + esc(x.eta) : '')
@@ -734,12 +938,16 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
         if (/^FAILED/.test(x.waStatus) || (x.waStatus === 'NOT CONNECTED' && state.waConnected))
           wa += '<button class="btn btn-ghost" type="button" data-act="resend" data-id="' + x.id + '">📲 Resend WhatsApp</button>';
       }
+      var canEdit = x.status === 'APPROVED' && state.info && x.day === state.info.today;
       foot = '<div class="c-foot" style="flex-direction:column;gap:8px"><div class="decided">' + info + '</div>' + wa +
-             '<button class="btn btn-ghost" type="button" data-act="print" data-id="' + x.id + '">🖨️ Print</button></div>';
+             '<div style="display:flex;gap:8px">' +
+             (canEdit ? '<button class="btn btn-ghost" type="button" data-act="edit" data-id="' + x.id + '">✏️ Edit order</button>' : '') +
+             '<button class="btn btn-ghost" type="button" data-act="print" data-id="' + x.id + '">🖨️ Print</button></div></div>';
     }
     return '<article class="card ' + x.status + (isFresh ? ' fresh' : '') + '">' +
       '<div class="c-head"><div class="c-id">#' + x.id + '</div><div class="c-meta">' +
         (x.editedAt ? '<span class="badge edited">Edited ' + esc(x.editedAt) + '</span>' : '') +
+        (x.staffEditedAt ? '<span class="badge kedit" title="Changed by ' + esc(x.staffEditedBy) + '">✏️ Kitchen ' + esc(x.staffEditedAt) + '</span>' : '') +
         '<span class="badge ' + (isDel ? 'delivery' : 'takeaway') + '">' + (isDel ? '🛵 Delivery' : '🛍️ Takeaway') + '</span>' +
         '<span class="badge st-' + x.status + '">' + x.status + '</span></div></div>' +
       '<div class="c-body">' +
@@ -747,7 +955,8 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
         '<div class="c-links">' + links + '</div>' + addr +
         '<ul class="items">' + items + '</ul>' +
         (x.notes ? '<div class="notes">📝 ' + esc(x.notes) + '</div>' : '') +
-        '<div class="c-total"><span>Subtotal</span><b>' + money(x.total) + '</b></div>' +
+        totalsHtml(x) +
+        (x.staffNote ? '<div class="knote">💬 Note to customer: ' + esc(x.staffNote) + '</div>' : '') +
       '</div>' + foot + '</article>';
   }
 
@@ -763,7 +972,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       var p = digits(q.phone);
       return '<div class="qcard"><div class="q-top"><b>' + esc(q.name) + '</b><span>' + esc(q.time) + '</span></div>' +
         '<p>' + esc(q.inquiry) + '</p><div class="row">' +
-        '<a class="lnk" href="https://wa.me/' + p + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
+        '<button class="lnk" type="button" data-act="chat" data-phone="' + p + '" data-name="' + esc(q.name) + '">💬 Chat</button>' +
         '<a class="lnk" href="tel:+' + p + '">📞 Call</a>' +
         '<button class="lnk" type="button" data-act="resolve" data-id="' + q.dbId + '">✔ Resolved</button></div></div>';
     }).join('');
@@ -775,49 +984,395 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   }
   function closeSheets(){
     $('backdrop').classList.remove('show');
-    ['approveSheet', 'rejectSheet', 'pauseSheet'].forEach(function(id){ $(id).classList.remove('show'); });
-    state.current = null;
+    ['approveSheet', 'rejectSheet', 'pauseSheet', 'chatSheet'].forEach(function(id){ $(id).classList.remove('show'); });
+    state.current = null; state.chat = null; state.ed = null;
   }
   function find(id){ return state.orders.filter(function(o){ return o.id === Number(id); })[0]; }
 
-  function askApprove(id){
+  /* ── Order editor: items, quantities, prices, taxes ── */
+  function norm(t){ return String(t || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function loadMenu(force){
+    if (!force && state.menu && Date.now() - state.menu.at < 120000) return Promise.resolve(state.menu);
+    return Promise.all([
+      sb.from('menu_categories').select('id,name,sort').eq('restaurant_id', RID).order('sort', { ascending: true }),
+      sb.from('menu_items').select('id,category_id,section,name,price,options,available,sort').eq('restaurant_id', RID).order('sort', { ascending: true })
+    ]).then(function(res){
+      if (res[0].error) throw res[0].error;
+      if (res[1].error) throw res[1].error;
+      var order = {}; (res[0].data || []).forEach(function(c, i){ order[c.id] = i; });
+      var items = (res[1].data || []).slice().sort(function(a, b){ return (order[a.category_id] - order[b.category_id]) || (a.sort - b.sort) || (a.id - b.id); });
+      state.menu = { at: Date.now(), cats: res[0].data || [], items: items };
+      return state.menu;
+    });
+  }
+  // Finds the menu price for a line the bot wrote, e.g. "2x Kong Pao Chicken (Platter, Egg Fried Rice)".
+  function matchLine(text, items){
+    var m = String(text).match(/^(\d+)\s*[xX×]\s*(.+)$/);
+    var qty = m ? Number(m[1]) : 1, rest = (m ? m[2] : String(text)).trim();
+    var name = rest, detail = '';
+    var pm = rest.match(/^(.*?)\s*\((.*)\)\s*$/);
+    if (pm){ name = pm[1].trim(); detail = pm[2].trim(); }
+    var nr = norm(rest), nn = norm(name), hit = null, extra = '';
+    items.forEach(function(it){ if (!hit && norm(it.name) === nr){ hit = it; name = it.name; detail = ''; } });
+    items.forEach(function(it){ if (!hit && norm(it.name) === nn) hit = it; });
+    if (!hit){
+      var best = null;
+      items.forEach(function(it){
+        var ni = norm(it.name);
+        if (ni.length > 3 && (' ' + nr + ' ').indexOf(' ' + ni + ' ') >= 0 && (!best || ni.length > norm(best.name).length)) best = it;
+      });
+      if (best){ hit = best; extra = nr.replace(norm(best.name), ' '); }
+    }
+    var price = null;
+    if (hit){
+      var opts = hit.options || [];
+      if (opts.length){
+        var hay = ' ' + norm(detail) + ' ' + norm(extra) + ' ' + (hit.name === name ? '' : norm(name)) + ' ';
+        opts.forEach(function(o){ if (price === null && hay.indexOf(' ' + norm(o.name) + ' ') >= 0) price = Number(o.price); });
+      } else price = Number(hit.price);
+      if (hit.name !== name && !pm) { name = hit.name; detail = norm(extra) ? rest.replace(new RegExp(hit.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').trim() : ''; }
+    }
+    return { name: name, detail: detail, qty: qty, price: price, itemId: hit ? hit.id : null };
+  }
+  function linesFromOrder(o){
+    if (o.lines) return o.lines.map(function(l){ return { name: l.name, detail: l.detail || '', qty: Number(l.qty), price: Number(l.price), itemId: l.itemId || null }; });
+    var items = (state.menu && state.menu.items) || [];
+    var parts = [], cur = '', d = 0, s2 = String(o.items || '');
+    for (var i = 0; i < s2.length; i++){
+      var c = s2.charAt(i);
+      if (c === '(') d++;
+      if (c === ')') d = Math.max(0, d - 1);
+      if ((c === ',' || c === '\n') && d === 0){ if (cur.trim()) parts.push(cur.trim()); cur = ''; continue; }
+      cur += c;
+    }
+    if (cur.trim()) parts.push(cur.trim());
+    var lines = parts.map(function(p){ return matchLine(p, items); });
+    var unknown = lines.filter(function(l){ return l.price === null; });
+    if (unknown.length === 1){
+      var known = lines.reduce(function(a, l){ return a + (l.price === null ? 0 : l.qty * l.price); }, 0);
+      var left = Number(o.total) - known;
+      if (left > 0 && left % unknown[0].qty === 0) unknown[0].price = left / unknown[0].qty;
+    }
+    return lines;
+  }
+  function taxLabel(t){ return t.kind === 'fixed' ? t.name : t.name + ' (' + Number(t.rate) + '%)'; }
+  function taxAmount(t, sub){ return t.kind === 'fixed' ? Math.round(Number(t.rate)) : Math.round(sub * Number(t.rate) / 100); }
+  function edSubtotal(){
+    var e = state.ed;
+    if (!e.linesDirty) return Number(e.order.total);
+    return e.lines.reduce(function(a, l){ return a + l.qty * (l.price || 0); }, 0);
+  }
+  function edTotals(){
+    var e = state.ed, sub = edSubtotal();
+    var taxes = e.taxes.map(function(t){ return { label: taxLabel(t), amount: taxAmount(t, sub) }; });
+    var auto = sub + taxes.reduce(function(a, t){ return a + t.amount; }, 0);
+    return { sub: sub, taxes: taxes, auto: auto, total: e.override != null ? e.override : auto };
+  }
+  function openEditor(id, mode){
     var o = find(id); if (!o) return;
     state.current = o;
     $('apId').textContent = '#' + o.id;
-    $('apSub').textContent = (o.type === 'Takeaway' ? 'Ready for pickup in?' : 'Delivered in about?') + ' The customer gets this time on WhatsApp.';
-    $('etaGrid').innerHTML = ETAS.map(function(e){ return '<button class="eta" type="button" data-eta="' + e + '">' + e + '</button>'; }).join('');
+    $('edLines').innerHTML = '<div class="msg-note">Loading the menu…</div>';
+    loadMenu(false).catch(function(err){ toast('⚠️ Menu did not load: ' + errText(err), 5000); return null; }).then(function(){
+      if (state.current !== o) return;
+      state.ed = { order: o, mode: mode, lines: linesFromOrder(o), linesDirty: false,
+                   taxes: o.taxes.map(function(t){ return { name: t.name, kind: t.kind || 'percent', rate: Number(t.rate) }; }),
+                   taxesDirty: false, override: o.adjustment ? charged(o) : null, cat: null };
+      if (o.lines) state.ed.linesDirty = true;
+      var approve = mode === 'approve';
+      $('apTitle').textContent = approve ? 'Approve order' : 'Edit order';
+      $('apSub').textContent = approve
+        ? 'Check the items, then tap how long until it is ready. The customer gets the bill and the time on WhatsApp.'
+        : o.status === 'APPROVED' ? 'This order is already confirmed. Saving sends the customer an "Order updated" message with the new bill.'
+        : 'Change the items now and approve later. The customer sees the final bill in the confirmation.';
+      $('apFootApprove').style.display = approve ? '' : 'none';
+      $('apFootEdit').style.display = approve ? 'none' : '';
+      $('edSave').textContent = o.status === 'APPROVED' ? '📲 Save and send update' : '💾 Save changes';
+      $('apNoteWrap').style.display = approve || o.status === 'APPROVED' ? '' : 'none';
+      $('apNote').value = approve ? '' : (o.staffNote || '');
+      $('apEtaLabel').textContent = o.type === 'Takeaway' ? 'Ready for pickup in' : 'Delivered in about';
+      $('etaGrid').innerHTML = ETAS.map(function(e){ return '<button class="eta" type="button" data-eta="' + e + '">' + e + '</button>'; }).join('');
+      ['edPicker', 'edCustom', 'edTaxForm'].forEach(function(p){ $(p).classList.remove('show'); });
+      renderEditor(true);
+    });
     openSheet('approveSheet');
+  }
+  function askApprove(id){ openEditor(id, 'approve'); }
+  function renderEditor(resetTotal){
+    var e = state.ed; if (!e) return;
+    var tt = edTotals();
+    $('edLines').innerHTML = e.lines.length ? e.lines.map(function(l, i){
+      var lt = l.price == null ? '?' : money(l.qty * l.price);
+      return '<div class="ed-line' + (l.price == null ? ' noprice' : '') + '">' +
+        '<div class="ed-name"><b>' + esc(l.name) + '</b><input class="ed-detail" data-i="' + i + '" value="' + esc(l.detail) + '" placeholder="Size, side or choice (optional)" maxlength="120"></div>' +
+        '<div class="ed-qty"><button type="button" data-ed="minus" data-i="' + i + '" aria-label="One less">−</button><span>' + l.qty + '</span><button type="button" data-ed="plus" data-i="' + i + '" aria-label="One more">+</button></div>' +
+        '<input class="ed-unit" type="number" inputmode="numeric" min="0" data-i="' + i + '" value="' + (l.price == null ? '' : l.price) + '" placeholder="Price" title="Price for one">' +
+        '<div class="ed-ltotal" data-lt="' + i + '">' + lt + '</div>' +
+        '<button class="ed-x" type="button" data-ed="remove" data-i="' + i + '" title="Remove">✕</button></div>';
+    }).join('') : '<div class="msg-note">No items. Add one from the menu.</div>';
+    renderEditorMoney(resetTotal);
+    renderTaxes();
+  }
+  function renderEditorMoney(resetTotal){
+    var e = state.ed; if (!e) return;
+    var tt = edTotals();
+    e.lines.forEach(function(l, i){
+      var c = document.querySelector('[data-lt="' + i + '"]');
+      if (c) c.textContent = l.price == null ? '?' : money(l.qty * l.price);
+      if (c) c.parentNode.classList.toggle('noprice', l.price == null);
+    });
+    $('edSub').textContent = money(tt.sub);
+    $('edTaxRows').innerHTML = tt.taxes.map(function(t){ return '<div class="r"><span>' + esc(t.label) + '</span><b>' + money(t.amount) + '</b></div>'; }).join('');
+    var inp = $('apTotal');
+    if (e.override == null && (resetTotal || document.activeElement !== inp)) inp.value = tt.auto;
+    inp.classList.toggle('manual', e.override != null);
+    $('edAuto').style.visibility = e.override != null ? 'visible' : 'hidden';
+    var adj = e.override != null ? e.override - tt.auto : 0;
+    $('edAdj').textContent = adj < 0 ? 'Discount of ' + money(-adj) + ' (you typed the total)' : adj > 0 ? 'Extra charge of ' + money(adj) + ' (you typed the total)' : '';
+    var hint = '';
+    var missing = e.lines.filter(function(l){ return l.price == null; }).length;
+    if (missing) hint = missing === 1 ? '1 item has no menu price, type it in' : missing + ' items have no menu price, type them in';
+    else if (!e.linesDirty){
+      var menuSum = e.lines.reduce(function(a, l){ return a + l.qty * l.price; }, 0);
+      if (menuSum !== Number(e.order.total)) hint = 'Menu prices add up to ' + money(menuSum) + ', the customer was quoted ' + money(e.order.total);
+    }
+    $('edHint').textContent = hint;
+  }
+  function renderTaxes(){
+    var e = state.ed; if (!e) return;
+    var tt = edTotals();
+    $('edTaxes').innerHTML = e.taxes.length ? e.taxes.map(function(t, i){
+      return '<div class="ed-tax"><span>' + esc(taxLabel(t)) + '</span><span class="amt">' + money(tt.taxes[i].amount) + '</span>' +
+        '<button class="x" type="button" data-ed="taxdel" data-i="' + i + '">✕ Remove</button></div>';
+    }).join('') : '<div class="msg-note" style="align-self:flex-start">No tax on this order.</div>';
+    var saved = ((state.info && state.info.taxes) || []).filter(function(t){
+      return !e.taxes.some(function(x){ return x.name.toLowerCase() === String(t.name).toLowerCase(); });
+    });
+    $('edQuick').innerHTML = saved.map(function(t, i){
+      return '<button type="button" data-ed="taxquick" data-name="' + esc(t.name) + '">➕ ' + esc(t.kind === 'fixed' ? t.name + ' ' + money(t.rate) : taxLabel(t)) + '</button>';
+    }).join('') + '<button type="button" data-ed="taxnew">➕ Add tax or charge</button>';
+  }
+  function renderPicker(){
+    var e = state.ed, m = state.menu; if (!e || !m) return;
+    $('edCats').innerHTML = '<button class="chip' + (!e.cat ? ' active' : '') + '" type="button" data-edcat="">All</button>' +
+      m.cats.map(function(c){ return '<button class="chip' + (e.cat === c.id ? ' active' : '') + '" type="button" data-edcat="' + c.id + '">' + esc(c.name) + '</button>'; }).join('');
+    var q = norm($('edSearch').value);
+    var list = m.items.filter(function(it){
+      if (e.cat && it.category_id !== e.cat) return false;
+      return !q || norm(it.name + ' ' + it.section).indexOf(q) >= 0 || q.split(' ').every(function(w){ return norm(it.name).indexOf(w) >= 0; });
+    });
+    var more = list.length > 80 ? '<div class="msg-note">Showing 80 of ' + list.length + '. Type to search.</div>' : '';
+    $('edResults').innerHTML = list.length ? list.slice(0, 80).map(function(it){
+      var opts = (it.options && it.options.length) ? it.options.map(function(o, k){
+        return '<button type="button" data-pick="' + it.id + '" data-opt="' + k + '">' + esc(o.name) + ' ' + money(o.price) + '</button>';
+      }).join('') : '<button type="button" data-pick="' + it.id + '">➕ ' + money(it.price) + '</button>';
+      return '<div class="ed-item' + (it.available ? '' : ' out') + '"><div class="nm">' + esc(it.name) +
+        '<small>' + esc(it.section || '') + (it.available ? '' : (it.section ? ' · ' : '') + 'Sold out') + '</small></div><div class="opts">' + opts + '</div></div>';
+    }).join('') + more : '<div class="msg-note">Nothing found. Use "Item not on the menu" to add it by hand.</div>';
+  }
+  function edAddLine(line){
+    var e = state.ed;
+    var same = e.lines.filter(function(l){ return l.name === line.name && (l.detail || '') === (line.detail || '') && l.price === line.price; })[0];
+    if (same) same.qty = Math.min(99, same.qty + 1); else e.lines.push(line);
+    e.linesDirty = true;
+    renderEditor(false);
+    toast('➕ ' + line.name + (line.detail ? ' (' + line.detail + ')' : '') + ' added', 1800);
+  }
+  function edCollect(){
+    var e = state.ed; if (!e) return null;
+    if (e.linesDirty){
+      if (!e.lines.length){ toast('⚠️ An order needs at least one item', 4000); return null; }
+      var miss = e.lines.filter(function(l){ return l.price == null || !isFinite(l.price) || l.price < 0; })[0];
+      if (miss){ toast('⚠️ Enter the price for ' + miss.name, 4000); return null; }
+    }
+    if (e.override != null && (!isFinite(e.override) || e.override < 0)){ toast('⚠️ Please enter a valid total', 4000); return null; }
+    var tt = edTotals();
+    return {
+      p_lines: e.linesDirty ? e.lines.map(function(l){ return { name: l.name, detail: l.detail || '', qty: l.qty, price: l.price, itemId: l.itemId || null }; }) : null,
+      p_taxes: e.taxesDirty ? e.taxes.map(function(t){ return { name: t.name, kind: t.kind, rate: t.rate }; }) : null,
+      p_total: e.override != null && e.override !== tt.auto ? Math.round(e.override) : null,
+      total: tt.total
+    };
+  }
+  function saveEdit(){
+    var e = state.ed; if (!e) return;
+    var c = edCollect(); if (!c) return;
+    var o = e.order, note = $('apNote').value.trim();
+    var args = { p_order_id: o.dbId, p_lines: c.p_lines, p_taxes: c.p_taxes, p_total: c.p_total,
+                 p_note: o.status === 'APPROVED' ? note : null };
+    if (o.lines === null && !e.linesDirty && !e.taxesDirty && c.p_total === null && (o.status !== 'APPROVED' || note === o.staffNote) && !o.adjustment){
+      toast('Nothing changed'); closeSheets(); return;
+    }
+    $('edSave').disabled = true;
+    sb.rpc('edit_order', args).then(function(res){
+      $('edSave').disabled = false;
+      if (res.error) throw res.error;
+      var r = res.data;
+      if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not save'), 5000); return; }
+      closeSheets();
+      if (!r.changed) toast('Nothing changed');
+      else if (o.status === 'APPROVED') toast('✏️ Order #' + o.id + ' updated, total ' + money(r.total) + (r.sent ? '. Sending the new bill to the customer.' : '. WhatsApp not sent: ' + (r.sendError || 'not connected')), 6000);
+      else toast('✏️ Order #' + o.id + ' saved, total ' + money(r.total) + '. Approve it when ready.', 5000);
+      refresh();
+    }).catch(function(err){ $('edSave').disabled = false; toast('⚠️ ' + errText(err), 5000); });
   }
   function askReject(id){
     var o = find(id); if (!o) return;
     state.current = o; state.reason = '';
     $('rjId').textContent = '#' + o.id;
     $('reasons').innerHTML = REASONS.map(function(r){ return '<button class="reason" type="button" data-reason="' + r + '">' + r + '</button>'; }).join('');
+    $('rjNote').value = '';
     openSheet('rejectSheet');
   }
   function decide(status, eta, reason){
     var o = state.current; if (!o) return;
-    var id = o.id;
+    var id = o.id, note = '', c = { p_lines: null, p_taxes: null, p_total: null };
+    if (status === 'APPROVED'){
+      if (!state.ed){ toast('Still loading, try again in a second'); return; }
+      c = edCollect(); if (!c) return;
+      note = $('apNote').value.trim();
+    } else note = $('rjNote').value.trim();
     closeSheets();
     toast('Saving order #' + id + '…', 8000);
-    sb.rpc('decide_order', { p_order_id: o.dbId, p_status: status, p_eta: eta || '', p_reason: reason || '' }).then(function(res){
+    sb.rpc('decide_order', { p_order_id: o.dbId, p_status: status, p_eta: eta || '', p_reason: reason || '', p_total: c.p_total, p_note: note,
+                             p_lines: c.p_lines, p_taxes: c.p_taxes }).then(function(res){
       if (res.error) throw res.error;
       var r = res.data;
       if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not update the order'), 5000); refresh(); return; }
-      var what = status === 'APPROVED' ? '✅ Order #' + id + ' approved' + (eta ? ' (' + eta + ')' : '') : '❌ Order #' + id + ' rejected';
+      var what = status === 'APPROVED' ? '✅ Order #' + id + ' approved' + (eta ? ' (' + eta + ')' : '') + ', total ' + money(r.total) : '❌ Order #' + id + ' rejected';
       toast(what + (r.sent ? ', sending WhatsApp to the customer' : '. WhatsApp not sent: ' + (r.sendError || 'not connected')), 5200);
       refresh();
     }).catch(function(err){ toast('⚠️ ' + errText(err), 5000); refresh(); });
   }
 
+  /* ── Direct chat with the customer ── */
+  function chatHuman(c){ return !!(c && c.human_mode && (!c.human_until || Date.parse(c.human_until) > Date.now())); }
+  function chatListHtml(){
+    var list = state.chats;
+    if (!list.length) return '<div class="empty"><div class="big">No chats yet</div>Customer conversations from the last day show here. Tap 💬 Chat on an order or a query to message a customer.</div>';
+    return '<div class="chat-list">' + list.map(function(c){
+      var human = chatHuman(c);
+      return '<button class="chat-row' + (human ? ' human' : '') + '" type="button" data-chat="' + esc(c.wa_phone) + '" data-name="' + esc(c.customer_name) + '">' +
+        '<div class="l"><div class="n">' + esc(c.customer_name) + '<small>' + esc(prettyPhone(c.wa_phone)) + '</small></div><div class="p">' + esc(c.last_preview) + '</div></div>' +
+        '<div class="r"><span>' + esc(timeLabel(c.last_message_at)) + '</span>' + (human ? '<span>🙋 Staff chatting</span>' : '<span>🤖 AI</span>') +
+        (c.unread > 0 ? '<span class="unread">' + c.unread + ' new</span>' : '') + '</div></button>';
+    }).join('') + '</div>';
+  }
+  function openChat(phone, name){
+    phone = digits(phone); if (!phone) return;
+    closeSheets();
+    state.chat = { phone: phone, name: name || 'Customer', msgs: [], info: null };
+    $('chName').textContent = state.chat.name;
+    $('chSub').textContent = prettyPhone(phone);
+    $('chMode').innerHTML = ''; $('chWarn').textContent = ''; $('chText').value = '';
+    $('chLog').innerHTML = '<div class="msg-note">Loading chat…</div>';
+    openSheet('chatSheet');
+    loadChat(true);
+  }
+  function loadChat(markRead){
+    var c = state.chat; if (!c) return;
+    var phone = c.phone;
+    Promise.all([
+      sb.from('messages').select('id,sender,body,staff_email,order_id,wa_status,created_at')
+        .eq('restaurant_id', RID).eq('wa_phone', phone).order('id', { ascending: false }).limit(120),
+      sb.from('chats').select('customer_name,human_mode,human_by_email,human_until,last_inbound_at,unread')
+        .eq('restaurant_id', RID).eq('wa_phone', phone).maybeSingle()
+    ]).then(function(res){
+      if (!state.chat || state.chat.phone !== phone) return;
+      if (res[0].error) throw res[0].error;
+      var before = state.chat.msgs.length;
+      state.chat.msgs = (res[0].data || []).reverse();
+      state.chat.info = res[1].data || null;
+      renderChat(state.chat.msgs.length !== before);
+      if (markRead || (state.chat.info && state.chat.info.unread > 0))
+        sb.rpc('chat_read', { p_restaurant: RID, p_phone: phone }).then(function(){}, function(){});
+    }).catch(function(err){ if (state.chat) $('chLog').innerHTML = '<div class="msg-note">⚠️ ' + esc(errText(err)) + '</div>'; });
+  }
+  function renderChat(scroll){
+    var c = state.chat; if (!c) return;
+    var i = c.info, human = chatHuman(i);
+    if (i && i.customer_name && i.customer_name !== 'Customer'){ c.name = i.customer_name; $('chName').textContent = i.customer_name; }
+    $('chMode').className = 'chat-mode' + (human ? ' human' : '');
+    $('chMode').innerHTML = human
+      ? '<span>🙋 <b>' + esc(i.human_by_email || 'Staff') + '</b> is chatting. The AI stays quiet' + (i.human_until ? ' until ' + esc(timeLabel(i.human_until)) + ' (1 hour after the last staff message)' : '') + '.</span>' +
+        '<button class="btn btn-ghost" type="button" data-chatmode="off">🤖 Hand back to AI</button>'
+      : '<span>🤖 The AI is answering this customer. Sending a message pauses the AI.</span>' +
+        '<button class="btn btn-ghost" type="button" data-chatmode="on">✋ Take over</button>';
+    var last = i && i.last_inbound_at ? Date.parse(i.last_inbound_at) : 0;
+    $('chWarn').textContent = !state.waConnected ? 'WhatsApp is not connected yet, so messages are saved here but not delivered.'
+      : (!last || Date.now() - last > 24 * 3600e3) ? 'WhatsApp only delivers these messages within 24 hours of the customer\'s last message.' : '';
+    var log = $('chLog');
+    var atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+    log.innerHTML = c.msgs.length ? c.msgs.map(msgHtml).join('')
+      : '<div class="msg-note">No messages yet. Type below to message the customer on WhatsApp.</div>';
+    if (scroll || atBottom) log.scrollTop = log.scrollHeight;
+  }
+  function deliveryText(st){
+    if (st === 'SENT') return '✓ Delivered';
+    if (st === 'QUEUED') return 'Sending…';
+    if (st === 'NOT CONNECTED') return '⚠ Not sent: WhatsApp not connected yet';
+    if (st) return '⚠ Not delivered: ' + st.replace(/^FAILED:\s*/, '').slice(0, 90);
+    return '';
+  }
+  function msgHtml(m){
+    var t = timeLabel(m.created_at);
+    if (m.sender === 'note') return '<div class="msg-note">' + esc(m.body) + ' · ' + esc(t) + '</div>';
+    var who = m.sender === 'customer' ? esc((state.chat && state.chat.name) || 'Customer')
+            : m.sender === 'ai' ? '🤖 AI'
+            : m.sender === 'system' ? '📦 Order update'
+            : '🙋 ' + esc(m.staff_email || 'Staff');
+    var st = '';
+    if (m.sender === 'staff') st = deliveryText(m.wa_status);
+    if (m.sender === 'system' && m.order_id){
+      var o = state.orders.filter(function(x){ return x.dbId === m.order_id; })[0];
+      if (o) st = deliveryText(o.waStatus);
+    }
+    return '<div class="msg ' + m.sender + '"><span class="who">' + who + ' · ' + esc(t) + '</span>' + esc(m.body) +
+      (st ? '<span class="st">' + esc(st) + '</span>' : '') + '</div>';
+  }
+  function sendChat(){
+    var c = state.chat; if (!c) return;
+    var text = $('chText').value.trim(); if (!text) return;
+    var btn = $('chSend'); btn.disabled = true;
+    sb.rpc('chat_send', { p_restaurant: RID, p_phone: c.phone, p_body: text }).then(function(res){
+      btn.disabled = false;
+      if (res.error) throw res.error;
+      var r = res.data;
+      if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not send'), 5000); return; }
+      $('chText').value = '';
+      if (!r.sent) toast('⚠️ Saved, but not sent: ' + (r.sendError || 'WhatsApp not connected'), 5000);
+      loadChat(false); refresh();
+    }).catch(function(err){ btn.disabled = false; toast('⚠️ ' + errText(err), 5000); });
+  }
+  function setChatMode(on){
+    var c = state.chat; if (!c) return;
+    sb.rpc('chat_takeover', { p_restaurant: RID, p_phone: c.phone, p_on: on }).then(function(res){
+      if (res.error) throw res.error;
+      var r = res.data;
+      if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not change'), 5000); return; }
+      toast(on ? '✋ You are chatting now. The AI stays quiet for this customer.' : '🤖 The AI is answering this customer again.', 4000);
+      loadChat(false); refresh();
+    }).catch(function(err){ toast('⚠️ ' + errText(err), 5000); });
+  }
+
   function printOrder(id){
     var o = find(id); if (!o) return;
-    var rows = splitItems(o.items).map(function(it){ return '<tr><td>' + esc(it.q) + '</td><td>' + esc(it.name) + '</td></tr>'; }).join('');
+    var rows = o.lines ? o.lines.map(function(l){
+      return '<tr><td>' + esc(l.qty) + 'x</td><td>' + esc(l.name) + (l.detail ? ' (' + esc(l.detail) + ')' : '') + '</td><td style="text-align:right">' + money(l.total) + '</td></tr>';
+    }).join('') : splitItems(o.items).map(function(it){ return '<tr><td>' + esc(it.q) + '</td><td>' + esc(it.name) + '</td><td></td></tr>'; }).join('');
+    var money2 = '';
+    if (o.taxes.length || o.adjustment){
+      money2 += '<div>Subtotal: ' + money(o.total) + '</div>';
+      o.taxes.forEach(function(t){ money2 += '<div>' + esc(t.label || t.name) + ': ' + money(t.amount) + '</div>'; });
+      if (o.adjustment < 0) money2 += '<div>Discount: ' + money(-o.adjustment) + '</div>';
+      if (o.adjustment > 0) money2 += '<div>Extra charge: ' + money(o.adjustment) + '</div>';
+    }
     $('printArea').innerHTML = '<h2>' + esc(RESTAURANT) + '</h2><div class="c">Order #' + o.id + ' · ' + esc(o.time) + '</div><hr>' +
       '<div><b>' + esc(o.name) + '</b><br>' + esc(prettyPhone(digits(o.phone))) + '</div>' +
       '<div>' + (o.type === 'Takeaway' ? 'TAKEAWAY' : 'DELIVERY<br>' + esc(o.address)) + '</div><hr>' +
       '<table>' + rows + '</table><hr>' + (o.notes ? '<div>Notes: ' + esc(o.notes) + '</div><hr>' : '') +
-      '<div><b>Subtotal: ' + money(o.total) + '</b></div>' + (o.eta ? '<div>Ready in: ' + esc(o.eta) + '</div>' : '') +
+      money2 + '<div><b>Total: ' + money(charged(o)) + '</b></div>' + (o.eta ? '<div>Ready in: ' + esc(o.eta) + '</div>' : '') +
+      (o.staffNote ? '<div>Note: ' + esc(o.staffNote) + '</div>' : '') +
       '<hr><div class="c">Thank you!</div>';
     window.print();
   }
@@ -826,6 +1381,9 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   document.addEventListener('click', function(e){
     var t = e.target.closest('button, [data-close]'); if (!t) return;
     if (t.hasAttribute('data-close')) return closeSheets();
+    if (t.dataset.chat) return openChat(t.dataset.chat, t.dataset.name);
+    if (t.dataset.chatmode) return setChatMode(t.dataset.chatmode === 'on');
+    if (t.id === 'chSend') return sendChat();
     if (t.dataset.tab){
       state.tab = t.dataset.tab;
       document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b === t); });
@@ -849,10 +1407,56 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       document.querySelectorAll('.reason').forEach(function(b){ b.classList.toggle('sel', b === t); });
       return;
     }
+    if (t.dataset.ed && state.ed){
+      var e = state.ed, i = Number(t.dataset.i), k = t.dataset.ed;
+      if (k === 'plus'){ e.lines[i].qty = Math.min(99, e.lines[i].qty + 1); e.linesDirty = true; return renderEditor(false); }
+      if (k === 'minus'){ if (e.lines[i].qty > 1){ e.lines[i].qty--; e.linesDirty = true; return renderEditor(false); } return toast('Tap ✕ to remove the item'); }
+      if (k === 'remove'){ e.lines.splice(i, 1); e.linesDirty = true; return renderEditor(false); }
+      if (k === 'taxdel'){ e.taxes.splice(i, 1); e.taxesDirty = true; renderTaxes(); return renderEditorMoney(false); }
+      if (k === 'taxquick'){
+        var st = ((state.info && state.info.taxes) || []).filter(function(x){ return x.name === t.dataset.name; })[0];
+        if (st){ e.taxes.push({ name: st.name, kind: st.kind || 'percent', rate: Number(st.rate) }); e.taxesDirty = true; renderTaxes(); renderEditorMoney(false); }
+        return;
+      }
+      if (k === 'taxnew'){ $('edTaxForm').classList.add('show'); $('edTName').value = ''; $('edTRate').value = ''; $('edTName').focus(); return; }
+      return;
+    }
+    if (t.dataset.edcat !== undefined && state.ed){ state.ed.cat = t.dataset.edcat ? Number(t.dataset.edcat) : null; return renderPicker(); }
+    if (t.dataset.pick && state.ed && state.menu){
+      var it = state.menu.items.filter(function(x){ return x.id === Number(t.dataset.pick); })[0]; if (!it) return;
+      var opt = t.dataset.opt !== undefined ? it.options[Number(t.dataset.opt)] : null;
+      return edAddLine({ name: it.name, detail: opt ? opt.name : '', qty: 1, price: Number(opt ? opt.price : it.price), itemId: it.id });
+    }
+    if (t.id === 'edAddBtn'){ $('edCustom').classList.remove('show'); $('edPicker').classList.add('show'); renderPicker(); $('edSearch').focus(); return; }
+    if (t.id === 'edPickDone'){ $('edPicker').classList.remove('show'); return; }
+    if (t.id === 'edCustomBtn'){ $('edPicker').classList.remove('show'); $('edCustom').classList.add('show'); $('edCName').focus(); return; }
+    if (t.id === 'edCAdd'){
+      var cn = $('edCName').value.trim(), cp = Number($('edCPrice').value);
+      if (!cn){ toast('Type the item name'); return; }
+      if ($('edCPrice').value === '' || !isFinite(cp) || cp < 0){ toast('Type the price'); return; }
+      edAddLine({ name: cn.replace(/,/g, ' '), detail: $('edCDetail').value.trim(), qty: 1, price: Math.round(cp), itemId: null });
+      $('edCName').value = ''; $('edCPrice').value = ''; $('edCDetail').value = ''; $('edCustom').classList.remove('show');
+      return;
+    }
+    if (t.id === 'edTCancel'){ $('edTaxForm').classList.remove('show'); return; }
+    if (t.id === 'edTAdd'){
+      var tn = $('edTName').value.trim(), tr = Number($('edTRate').value), tk = $('edTKind').value;
+      if (!tn){ toast('Give the tax a name, for example GST'); return; }
+      if (!isFinite(tr) || tr <= 0){ toast('Type how much ' + tn + ' is'); return; }
+      if (tk === 'percent' && tr > 100){ toast('A percentage cannot be more than 100'); return; }
+      state.ed.taxes.push({ name: tn, kind: tk, rate: tk === 'fixed' ? Math.round(tr) : Math.round(tr * 100) / 100 });
+      state.ed.taxesDirty = true;
+      $('edTaxForm').classList.remove('show'); renderTaxes(); renderEditorMoney(false);
+      return;
+    }
+    if (t.id === 'edAuto' && state.ed){ state.ed.override = null; return renderEditorMoney(true); }
+    if (t.id === 'edSave') return saveEdit();
     var act = t.dataset.act;
+    if (act === 'edit') return openEditor(t.dataset.id, 'edit');
     if (act === 'approve') return askApprove(t.dataset.id);
     if (act === 'reject') return askReject(t.dataset.id);
     if (act === 'print') return printOrder(t.dataset.id);
+    if (act === 'chat') return openChat(t.dataset.phone, t.dataset.name);
     if (act === 'resend'){
       var ro = find(t.dataset.id); if (!ro) return;
       t.disabled = true;
@@ -874,11 +1478,25 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     }
   });
   $('backdrop').addEventListener('click', closeSheets);
+  document.addEventListener('input', function(e){
+    var t = e.target, ed = state.ed; if (!ed) return;
+    if (t.classList.contains('ed-unit')){
+      var i = Number(t.dataset.i);
+      ed.lines[i].price = t.value === '' ? null : Math.max(0, Math.round(Number(t.value)));
+      ed.linesDirty = true; return renderEditorMoney(false);
+    }
+    if (t.classList.contains('ed-detail')){ ed.lines[Number(t.dataset.i)].detail = t.value.replace(/,/g, ' ').slice(0, 120); ed.linesDirty = true; return; }
+    if (t.id === 'apTotal'){ ed.override = t.value === '' ? null : Math.round(Number(t.value)); return renderEditorMoney(false); }
+    if (t.id === 'edSearch') return renderPicker();
+  });
   $('rjConfirm').addEventListener('click', function(){
     if (!state.reason){ toast('Pick a reason first'); return; }
     decide('REJECTED', '', state.reason === 'Other reason' ? '' : state.reason);
   });
   $('soundBtn').addEventListener('click', function(){ setSound(!state.soundOn); });
+  $('chText').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); sendChat(); }
+  });
   $('signOutBtn').addEventListener('click', function(){ if (confirmSignOut()) signOut(); });
   $('loginForm').addEventListener('submit', signIn);
   function confirmSignOut(){ return window.FB_SKIP_CONFIRM || window.confirm('Sign out of the kitchen dashboard?'); }
