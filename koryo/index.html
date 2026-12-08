@@ -355,6 +355,14 @@ body.booting header,body.booting section,body.booting nav,body.booting main,body
 .pause-banner{display:none;position:relative;z-index:1;margin:16px 28px 0;padding:14px 18px;border-radius:16px;background:var(--bad-bg);border:1px solid var(--bad);
   align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 body.paused .pause-banner{display:flex}
+.demo-bar{display:none;position:relative;z-index:1;margin:16px 28px 0;padding:12px 16px;border-radius:16px;border:1px dashed var(--accent);background:var(--panel);align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.demo-bar.show{display:flex}
+.demo-bar .sp{flex:1;min-width:160px;color:var(--muted)}
+.demo-bar .btn{padding:10px 14px;font-size:14px;flex:0 0 auto}
+.demo-bar .btn-bad.sure{background:var(--bad);color:#fff}
+body.signed-out .demo-bar,body.booting .demo-bar{display:none}
+.badge.demo{background:transparent;color:var(--accent);border:1px dashed var(--accent)}
+@media (max-width:820px){ .demo-bar{margin:12px 16px 0} }
 body.signed-out .pause-banner,body.booting .pause-banner{display:none}
 .pause-banner .pb-title{font-weight:700;font-size:16px;color:var(--text)}
 .pause-banner .pb-sub{font-size:13px;color:var(--muted);margin-top:2px}
@@ -423,6 +431,11 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
 <div class="pause-banner" id="pauseBanner" role="status">
   <div><div class="pb-title">🔴 New WhatsApp orders are paused</div><div class="pb-sub" id="pauseTxt">Until someone taps Start taking orders</div></div>
   <button class="btn btn-ok" type="button" id="reopenBtn">▶ Start taking orders</button>
+</div>
+<div class="demo-bar" id="demoBar" role="status">
+  <b>🧪 Demo</b><span class="sp" id="demoTxt">Sample orders for showing the system. They never message anyone.</span>
+  <button class="btn btn-ghost" type="button" id="demoAdd">🧪 Load demo orders</button>
+  <button class="btn btn-bad" type="button" id="demoClear">🧹 Clear demo orders</button>
 </div>
 <section class="stats">
   <div class="stat stat-pending" id="statPending"><b id="sPending">0</b><span>Pending</span></div>
@@ -540,7 +553,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   var CFG = window.FB_CONFIG || {};
   var RID = 'koryo';
   var RESTAURANT = 'Koryo';
-  var COLS = 'id,order_no,business_day,created_at,customer_name,wa_phone,contact_phone,order_type,address,items,subtotal,notes,status,eta,reject_reason,decided_at,decided_by_email,edited_at,wa_status,final_total,staff_note,lines,taxes,adjustment,quoted_total,staff_edited_at,staff_edited_by';
+  var COLS = 'id,order_no,business_day,created_at,customer_name,wa_phone,contact_phone,order_type,address,items,subtotal,notes,status,eta,reject_reason,decided_at,decided_by_email,edited_at,wa_status,final_total,staff_note,lines,taxes,adjustment,quoted_total,staff_edited_at,staff_edited_by,is_demo';
   var ETAS = ['15 min','20 min','30 min','45 min','1 hour','1.5 hours'];
   var REASONS = ['Item not available','Kitchen is too busy','Outside our delivery area','Restaurant is closing','Other reason'];
   var POLL_MS = 10000;
@@ -565,7 +578,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       finalTotal: r.final_total == null ? null : Number(r.final_total), staffNote: r.staff_note || '',
       lines: Array.isArray(r.lines) ? r.lines : null, taxes: Array.isArray(r.taxes) ? r.taxes : [],
       adjustment: Number(r.adjustment || 0), quotedTotal: r.quoted_total == null ? null : Number(r.quoted_total),
-      staffEditedAt: timeLabel(r.staff_edited_at), staffEditedBy: r.staff_edited_by || '' };
+      staffEditedAt: timeLabel(r.staff_edited_at), staffEditedBy: r.staff_edited_by || '', isDemo: !!r.is_demo };
   }
   function mapQuery(q){
     return { dbId: q.id, id: q.query_no, time: timeLabel(q.created_at), name: q.customer_name, phone: q.wa_phone, inquiry: q.inquiry };
@@ -844,7 +857,30 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   }
 
   /* ── Render ── */
+  // Demo bar: shows while demo orders are on screen, or always with ?demo in the link.
+  var DEMO_LINK = /[?&]demo\b/.test(location.search), demoSure = false;
+  function renderDemo(){
+    var n = state.orders.filter(function(o){ return o.isDemo; }).length;
+    $('demoBar').classList.toggle('show', DEMO_LINK || n > 0);
+    $('demoAdd').style.display = DEMO_LINK ? '' : 'none';
+    $('demoClear').style.display = n ? '' : 'none';
+    $('demoTxt').textContent = n ? n + ' demo order' + (n === 1 ? ' is' : 's are') + ' on screen. They never message anyone.' : 'Load sample orders to show how the kitchen screen works. They never message anyone.';
+    if (!demoSure){ $('demoClear').classList.remove('sure'); $('demoClear').textContent = '🧹 Clear demo orders'; }
+  }
+  function demo(action){
+    var btn = action === 'add' ? $('demoAdd') : $('demoClear');
+    btn.disabled = true;
+    sb.rpc('demo_orders', { p_restaurant: RID, p_action: action }).then(function(res){
+      btn.disabled = false; demoSure = false;
+      if (res.error) throw res.error;
+      var r = res.data;
+      if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not do that'), 5000); return; }
+      toast(action === 'add' ? '🧪 4 demo orders and a customer query loaded' : '🧹 ' + r.cleared + ' demo orders cleared', 4000);
+      refresh();
+    }).catch(function(err){ btn.disabled = false; demoSure = false; toast('⚠️ ' + errText(err), 5000); });
+  }
   function render(fresh){
+    renderDemo();
     renderSwitch();
     fresh = fresh || [];
     var o = state.orders;
@@ -919,7 +955,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     }
     var phone = digits(x.phone), contact = digits(x.contactPhone);
     var links = '<button class="lnk" type="button" data-act="chat" data-phone="' + phone + '" data-name="' + esc(x.name) + '">💬 Chat</button>' +
-                '<a class="lnk" href="tel:+' + phone + '">📞 ' + esc(prettyPhone(phone)) + '</a>';
+                (/^920000000/.test(phone) ? '' : '<a class="lnk" href="tel:+' + phone + '">📞 ' + esc(prettyPhone(phone)) + '</a>');
     if (contact && contact.slice(-10) !== phone.slice(-10)) links += '<a class="lnk" href="tel:' + contact + '">📞 ' + esc(contact) + '</a>';
     var foot;
     if (x.status === 'PENDING'){
@@ -934,6 +970,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       if (x.status === 'APPROVED' || x.status === 'REJECTED'){
         if (x.waStatus === 'SENT') wa = '<div class="wa-ok">✓ Customer notified on WhatsApp</div>';
         else if (x.waStatus === 'QUEUED') wa = '<div class="wa-wait">Sending WhatsApp to the customer…</div>';
+        else if (x.waStatus === 'DEMO') wa = '<div class="wa-wait">🧪 Demo order: the customer message is in 💬 Chat, nothing was sent</div>';
         else if (x.waStatus) wa = '<div class="wa-warn">Customer not messaged: ' + esc(x.waStatus === 'NOT CONNECTED' ? 'WhatsApp not connected yet' : x.waStatus.replace(/^FAILED:\s*/, '')) + '</div>';
         if (/^FAILED/.test(x.waStatus) || (x.waStatus === 'NOT CONNECTED' && state.waConnected))
           wa += '<button class="btn btn-ghost" type="button" data-act="resend" data-id="' + x.id + '">📲 Resend WhatsApp</button>';
@@ -946,6 +983,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     }
     return '<article class="card ' + x.status + (isFresh ? ' fresh' : '') + '">' +
       '<div class="c-head"><div class="c-id">#' + x.id + '</div><div class="c-meta">' +
+        (x.isDemo ? '<span class="badge demo">🧪 Demo</span>' : '') +
         (x.editedAt ? '<span class="badge edited">Edited ' + esc(x.editedAt) + '</span>' : '') +
         (x.staffEditedAt ? '<span class="badge kedit" title="Changed by ' + esc(x.staffEditedBy) + '">✏️ Kitchen ' + esc(x.staffEditedAt) + '</span>' : '') +
         '<span class="badge ' + (isDel ? 'delivery' : 'takeaway') + '">' + (isDel ? '🛵 Delivery' : '🛍️ Takeaway') + '</span>' +
@@ -973,7 +1011,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       return '<div class="qcard"><div class="q-top"><b>' + esc(q.name) + '</b><span>' + esc(q.time) + '</span></div>' +
         '<p>' + esc(q.inquiry) + '</p><div class="row">' +
         '<button class="lnk" type="button" data-act="chat" data-phone="' + p + '" data-name="' + esc(q.name) + '">💬 Chat</button>' +
-        '<a class="lnk" href="tel:+' + p + '">📞 Call</a>' +
+        (/^920000000/.test(p) ? '' : '<a class="lnk" href="tel:+' + p + '">📞 Call</a>') +
         '<button class="lnk" type="button" data-act="resolve" data-id="' + q.dbId + '">✔ Resolved</button></div></div>';
     }).join('');
   }
@@ -1310,6 +1348,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   function deliveryText(st){
     if (st === 'SENT') return '✓ Delivered';
     if (st === 'QUEUED') return 'Sending…';
+    if (st === 'DEMO') return '🧪 Demo, not sent';
     if (st === 'NOT CONNECTED') return '⚠ Not sent: WhatsApp not connected yet';
     if (st) return '⚠ Not delivered: ' + st.replace(/^FAILED:\s*/, '').slice(0, 90);
     return '';
@@ -1451,6 +1490,11 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     }
     if (t.id === 'edAuto' && state.ed){ state.ed.override = null; return renderEditorMoney(true); }
     if (t.id === 'edSave') return saveEdit();
+    if (t.id === 'demoAdd') return demo('add');
+    if (t.id === 'demoClear'){
+      if (!demoSure){ demoSure = true; t.classList.add('sure'); t.textContent = 'Tap again to clear'; setTimeout(function(){ demoSure = false; renderDemo(); }, 4000); return; }
+      return demo('clear');
+    }
     var act = t.dataset.act;
     if (act === 'edit') return openEditor(t.dataset.id, 'edit');
     if (act === 'approve') return askApprove(t.dataset.id);

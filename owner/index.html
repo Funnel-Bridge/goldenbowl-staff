@@ -301,7 +301,7 @@ td .itm-more{color:var(--muted);font-size:12px}
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function money(n){ return 'Rs ' + Math.round(Number(n || 0)).toLocaleString('en-US'); }
   function digits(s){ return String(s || '').replace(/\D/g, ''); }
-  function prettyPhone(p){ p = digits(p); return /^92\d{10}$/.test(p) ? '0' + p.slice(2, 5) + ' ' + p.slice(5) : p; }
+  function prettyPhone(p){ p = digits(p); if (/^920000000/.test(p)) return '🧪 Demo customer'; return /^92\d{10}$/.test(p) ? '0' + p.slice(2, 5) + ' ' + p.slice(5) : p; }
   function toast(m, ms){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, ms || 3000); }
   function tm(iso){ return iso ? new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : ''; }
   function dt(iso){ return iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }) : ''; }
