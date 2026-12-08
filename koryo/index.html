@@ -875,7 +875,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       if (res.error) throw res.error;
       var r = res.data;
       if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not do that'), 5000); return; }
-      toast(action === 'add' ? '🧪 4 demo orders and a customer query loaded' : '🧹 ' + r.cleared + ' demo orders cleared', 4000);
+      toast(action === 'add' ? '🧪 ' + r.added + ' demo orders and a customer query loaded' : '🧹 ' + r.cleared + ' demo orders cleared', 4000);
       refresh();
     }).catch(function(err){ btn.disabled = false; demoSure = false; toast('⚠️ ' + errText(err), 5000); });
   }
