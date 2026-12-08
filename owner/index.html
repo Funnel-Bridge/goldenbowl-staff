@@ -421,7 +421,7 @@ td .itm-more{color:var(--muted);font-size:12px}
                 : '<span class="ost paused">🔴 Paused' + (o.reopenAt ? ' until ' + esc(o.reopenAt) : '') + '</span>' +
                   (o.pausedBy ? '<span class="d">by ' + esc(o.pausedBy) + '</span>' : '') +
                   '<button type="button" class="go" data-ordopen="' + r.id + '">▶ Reopen</button>') +
-        '<a class="menu-lnk" href="../' + (r.id === 'golden_bowl' ? 'golden-bowl' : r.id) + '/menu/">📋 Menu and taxes</a></div>';
+        '<a class="menu-lnk" href="../' + (r.id === 'golden_bowl' ? 'golden-bowl' : r.id) + '/menu/?from=owner">📋 Menu and taxes</a></div>';
     }).join('');
   }
   function refreshAccess(){

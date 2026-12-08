@@ -261,12 +261,9 @@ body.booting .top,body.booting .wrap,body.booting .foot{visibility:hidden}
   }
   function taxText(t){ return t.kind === 'fixed' ? money(t.rate) + ' on every order' : Number(t.rate) + '% of the bill'; }
 
-  /* ── sign in (shares the kitchen sign in, or the owner's) ── */
-  function storageKey(){
-    var k = 'fb-kitchen-' + RID;
-    try { if (!localStorage.getItem(k) && localStorage.getItem('fb-owner')) return 'fb-owner'; } catch (e) {}
-    return k;
-  }
+  /* ── sign in: the kitchen's own, or the owner's only when opened from the owner portal ── */
+  var FROM_OWNER = /[?&]from=owner\b/.test(location.search);
+  function storageKey(){ return FROM_OWNER ? 'fb-owner' : 'fb-kitchen-' + RID; }
   function showLogin(msg){ document.body.classList.remove('booting'); document.body.classList.add('signed-out'); $('loginErr').textContent = msg || ''; $('loginBtn').disabled = false; $('loginBtn').textContent = 'Sign in'; }
   function boot(){
     if (!CFG.supabaseUrl || !window.supabase) return showLogin('Could not load. Check the internet connection and refresh.');
@@ -292,8 +289,7 @@ body.booting .top,body.booting .wrap,body.booting .foot{visibility:hidden}
       if (!r.data){ sb.auth.signOut(); return showLogin('This account cannot open the Golden Bowl menu.'); }
       S.info = r.data; S.taxes = r.data.taxes || [];
       $('who').textContent = 'Signed in as ' + r.data.email;
-      if (r.data.role === 'owner') $('kitchenLink').href = '../../owner/';
-      if (r.data.role === 'owner') $('kitchenLink').textContent = '← Owner portal';
+      if (FROM_OWNER && r.data.role === 'owner'){ $('kitchenLink').href = '../../owner/'; $('kitchenLink').textContent = '← Owner portal'; }
       document.body.classList.remove('booting', 'signed-out');
       renderTaxes();
       load();
