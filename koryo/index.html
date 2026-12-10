@@ -788,7 +788,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       .or('business_day.eq.' + day + ',status.eq.PENDING').order('id', { ascending: true });
     var qq = sb.from('queries').select('id,query_no,created_at,customer_name,wa_phone,inquiry')
       .eq('restaurant_id', RID).eq('status', 'OPEN').order('id', { ascending: true });
-    var cq = sb.from('chats').select('wa_phone,customer_name,human_mode,human_by_email,human_until,last_inbound_at,last_message_at,last_preview,unread')
+    var cq = sb.from('chats').select('wa_phone,customer_name,human_mode,human_by_email,human_until,last_inbound_at,last_message_at,last_preview,unread,warnings,muted_at')
       .eq('restaurant_id', RID).gte('last_message_at', new Date(Date.now() - 36 * 3600e3).toISOString())
       .order('last_message_at', { ascending: false }).limit(60);
     Promise.all([oq, qq, cq]).then(function(res){
@@ -1292,7 +1292,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       var human = chatHuman(c);
       return '<button class="chat-row' + (human ? ' human' : '') + '" type="button" data-chat="' + esc(c.wa_phone) + '" data-name="' + esc(c.customer_name) + '">' +
         '<div class="l"><div class="n">' + esc(c.customer_name) + '<small>' + esc(prettyPhone(c.wa_phone)) + '</small></div><div class="p">' + esc(c.last_preview) + '</div></div>' +
-        '<div class="r"><span>' + esc(timeLabel(c.last_message_at)) + '</span>' + (human ? '<span>🙋 Staff chatting</span>' : '<span>🤖 AI</span>') +
+        '<div class="r"><span>' + esc(timeLabel(c.last_message_at)) + '</span>' + (human ? '<span>🙋 Staff chatting</span>' : c.muted_at ? '<span>🚫 AI muted</span>' : '<span>🤖 AI' + (c.warnings ? ' · ⚠️ ' + c.warnings + ' of 3' : '') + '</span>') +
         (c.unread > 0 ? '<span class="unread">' + c.unread + ' new</span>' : '') + '</div></button>';
     }).join('') + '</div>';
   }
@@ -1313,7 +1313,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     Promise.all([
       sb.from('messages').select('id,sender,body,staff_email,order_id,wa_status,created_at')
         .eq('restaurant_id', RID).eq('wa_phone', phone).order('id', { ascending: false }).limit(120),
-      sb.from('chats').select('customer_name,human_mode,human_by_email,human_until,last_inbound_at,unread')
+      sb.from('chats').select('customer_name,human_mode,human_by_email,human_until,last_inbound_at,unread,warnings,muted_at')
         .eq('restaurant_id', RID).eq('wa_phone', phone).maybeSingle()
     ]).then(function(res){
       if (!state.chat || state.chat.phone !== phone) return;
@@ -1334,7 +1334,9 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     $('chMode').innerHTML = human
       ? '<span>🙋 <b>' + esc(i.human_by_email || 'Staff') + '</b> is chatting. The AI stays quiet' + (i.human_until ? ' until ' + esc(timeLabel(i.human_until)) + ' (1 hour after the last staff message)' : '') + '.</span>' +
         '<button class="btn btn-ghost" type="button" data-chatmode="off">🤖 Hand back to AI</button>'
-      : '<span>🤖 The AI is answering this customer. Sending a message pauses the AI.</span>' +
+      : i && i.muted_at ? '<span>🚫 The AI stopped replying to this customer after 3 warnings for rude messages or misuse. Their messages are still saved here, and you can still reply.</span>' +
+        '<button class="btn btn-ghost" type="button" data-chatmode="off">🤖 Turn AI back on</button>'
+      : '<span>🤖 The AI is answering this customer' + (i && i.warnings ? ' (⚠️ ' + i.warnings + ' of 3 warnings)' : '') + '. Sending a message pauses the AI.</span>' +
         '<button class="btn btn-ghost" type="button" data-chatmode="on">✋ Take over</button>';
     var last = i && i.last_inbound_at ? Date.parse(i.last_inbound_at) : 0;
     $('chWarn').textContent = !state.waConnected ? 'WhatsApp is not connected yet, so messages are saved here but not delivered.'
