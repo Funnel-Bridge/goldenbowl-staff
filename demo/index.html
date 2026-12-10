@@ -259,7 +259,8 @@ textarea.inp{resize:none;height:76px}
       <button type="button" id="busyBtn" aria-pressed="false">🔴 Kitchen busy mode: off</button>
       <button type="button" id="resetBtn">↺ Restart chat</button>
     </div>
-    <small>Demo only. Messages stay on this screen and nothing is sent to anyone.</small>
+    <small id="linkTxt">Connecting to the kitchen screen…</small>
+    <small>Orders placed here show on the Golden Bowl kitchen screen and owner portal as 🧪 demo orders. Nothing is sent to anyone's WhatsApp.</small>
   </aside>
 
   <div class="phone">
@@ -387,6 +388,7 @@ textarea.inp{resize:none;height:76px}
 (function(){
 'use strict';
 var MENU = {"cats":["Soups","Appetizers & Sushi","Chicken, Beef & Seafood","Thai, Noodles & Rice","Platters","Signature Menu","Coco Rush Starters","Coco Rush Mains & Steaks","Burgers & Sandwiches","Desserts & Drinks"],"items":[{"cat":"Soups","section":"","name":"Chicken Corn Soup","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1690}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Hot & Sour Soup","price":null,"options":[{"name":"Small","price":790},{"name":"Full","price":2090}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Golden Bowl Special Soup","price":null,"options":[{"name":"Small","price":790},{"name":"Full","price":2190}],"desc":"","best":true},{"cat":"Soups","section":"","name":"Szechuan Soup","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1990}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Thai Clear Soup","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1790}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Tom Yum Gai","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1790}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Tom Yum Goong","price":null,"options":[{"name":"Small","price":790},{"name":"Full","price":1990}],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Chicken Dumplings Steam","price":990,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Chicken Dumplings Fried","price":990,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Tempura Jumbo Prawns","price":2090,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Fried Finger Chicken","price":1390,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Dynamite Shrimps","price":1890,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Dynamite Chicken","price":1690,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Spicy Honey Wings","price":1390,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Fish Crackers","price":590,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Tempura Chicken","price":1490,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"Crunchy Maki","price":2290,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"California Crispy Maki","price":2290,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"Spicy Maki","price":2290,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"Diamond Roll","price":2290,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Manchurian","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Black Pepper","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Cashew Nut","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Kung Pao","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Szechuan Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Chilli Dry","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Sweet and Sour Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Red Dragon Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Hot Garlic Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Mongolian Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken in Garlic Sauce","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Shangai Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Golden Bowl Special Beef","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Beef Chilli Dry","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Mongolian Beef","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Crispy Honey Beef","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Fish Manchurian","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Juha Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Kung Pao Prawn","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Kung Pao Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Fish Chilli Dry","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Vietnamese Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Tamarind Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Szechuan Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Sweet & Sour Prawn","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Hot Garlic Prawn","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Red Snapper Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Sweet & Sour Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Basil Chicken","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Chicken Oyster","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Bangkok Chicken","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Green Curry","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Golden Bowl Special Chowmein","price":1790,"options":[],"desc":"","best":true},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Dragon Noodles","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Thai Chilli Noodles","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Chicken Chowmein","price":1690,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Vegetable Chowmein","price":1390,"options":[],"desc":"vegetarian","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Noodles with Prawns","price":1890,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"American Chopsuey","price":1690,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Golden Bowl Special Rice","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Egg Fried Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Masala Rice","price":1390,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Vegetable Fried Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Chicken Fried Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Garlic Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Sticky Rice","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Steamed White Rice","price":1190,"options":[],"desc":"","best":false},{"cat":"Platters","section":"","name":"Chicken Platter","price":1990,"options":[],"desc":"choose one of Chicken Manchurian, Chicken Cashew Nut, Chicken Kung Pao, Szechuan Chicken, Chicken Chilli Dry, Sweet and Sour Chicken, Chicken Black Pepper, Shangai Chicken, Hot Garlic Chicken, Red Dragon Chicken, Mongolian Chicken","best":false},{"cat":"Platters","section":"","name":"Sea Food Platter","price":2190,"options":[],"desc":"choose one of Fish Manchurian, Szechuan Fish, Juha Fish, Kung Pao Fish, Kung Pao Prawn, Fish Chilli Dry, Vietnamese Fish, Tamarind Fish, Sweet & Sour Prawn, Sweet & Sour Fish, Hot Garlic Prawn","best":false},{"cat":"Platters","section":"","name":"Beef Platter","price":2190,"options":[],"desc":"choose one of Golden Bowl Special Beef, Beef Chilli Dry, Mongolian Beef, Crispy Honey Beef","best":false},{"cat":"Platters","section":"","name":"Thai Platter","price":2090,"options":[],"desc":"choose one of Thai Basil Chicken, Thai Chicken Oyster, Thai Bangkok Chicken","best":false},{"cat":"Signature Menu","section":"Soups","name":"Szechuan Style Soup","price":null,"options":[{"name":"Small","price":890},{"name":"Full","price":2390}],"desc":"warming Szechuan style broth with chicken, shrimp, black mushroom and tofu","best":false},{"cat":"Signature Menu","section":"Soups","name":"Seafood Treasure Soup","price":null,"options":[{"name":"Small","price":890},{"name":"Full","price":2390}],"desc":"shrimp, corn and mushroom in a Szechuan style broth","best":false},{"cat":"Signature Menu","section":"Salad","name":"King Prawn Salad","price":1890,"options":[],"desc":"king prawns, iceberg lettuce, broccoli, black fungus mushroom, Thai bird chilli, ginger vinegar dressing","best":false},{"cat":"Signature Menu","section":"Starters","name":"Wasabi Prawns","price":2990,"options":[],"desc":"crispy prawns, mango salsa, creamy wasabi mayo","best":false},{"cat":"Signature Menu","section":"Starters","name":"Rock Shrimps","price":2290,"options":[],"desc":"crispy shrimp balls in kewpie mayo and signature house sauce","best":false},{"cat":"Signature Menu","section":"Starters","name":"Sesame Prawn Toast Bao","price":1990,"options":[],"desc":"prawn in a soft bao bun with a savoury Chinese style dipping sauce","best":false},{"cat":"Signature Menu","section":"Starters","name":"Chicken Siu Mai","price":1290,"options":[],"desc":"minced chicken dumplings with black mushroom and aromatic oil","best":false},{"cat":"Signature Menu","section":"Mains","name":"Szechuan Style Lobster","price":8990,"options":[],"desc":"lobster, yellow capsicum, black mushroom, Thai bird chilli, Szechuan sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Japanese Style Glazed Beef","price":3290,"options":[],"desc":"beef undercut, green onion, Japanese style garlic glaze","best":false},{"cat":"Signature Menu","section":"Mains","name":"Chilli Crab","price":3390,"options":[],"desc":"crab with Thai bird chilli, red curry paste and black mushroom","best":false},{"cat":"Signature Menu","section":"Mains","name":"Apple Salsa Fish","price":2690,"options":[],"desc":"crispy fish with coriander and sweet plum sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Signature Sweet & Sour Fish","price":2690,"options":[],"desc":"crispy fish with coriander and sweet plum sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Crispy Plum Chicken","price":2190,"options":[],"desc":"crispy chicken, red, yellow and green bell peppers, glossy plum sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Bangkok Style Chicken","price":2190,"options":[],"desc":"crispy chicken, black mushroom and onion in a spicy glazed sauce","best":false},{"cat":"Signature Menu","section":"Sides","name":"Shangai Beef Noodles","price":2390,"options":[],"desc":"yellow noodles, beef, Chinese cabbage, black mushroom, Shanghai style sauce","best":false},{"cat":"Signature Menu","section":"Sides","name":"Thai Spicy Prawn Rice","price":1590,"options":[],"desc":"rice with shrimp, fresh beans, carrot and green onion in a Thai style spicy sauce","best":false},{"cat":"Coco Rush Starters","section":"","name":"Chicken Strips","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Loaded Fries","price":990,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Tacos","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Mozzarella Sticks","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Dynamite Poppers","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Nachos","price":1390,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Chicken Quesadilla","price":1390,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"French Fries","price":790,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Masala Fries","price":790,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Garlic Mayo Fries","price":790,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Caesar Salad","price":950,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Chicken Parmesan","price":1890,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Fettuccine Alfredo Pasta","price":1890,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Coco Rush Special Pasta","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Chicken Lasagna","price":1990,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Swiss Polo Chicken","price":1890,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Cordon Bleu","price":2190,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Tuscan Stuffed Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Chicken Wasabi","price":1490,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Fish & Chips","price":2050,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Mushroom Steak Brown","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Mushroom Steak White","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Moroccan Chicken Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Tarragon Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Jalapeno Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"New York Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Special Beef Steak","price":2990,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Mexican Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Grilled Chicken Sandwich","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Coco Rush Special Sandwich","price":1590,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Lava Cheese Burger","price":1750,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Roast Cheese Panini","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Milano Panini","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Fajita Wrap","price":1290,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Tangy BBQ Chicken Burger","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Coco Club Sandwich","price":1550,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Butter Milk Burger","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Multi Grain Sandwich","price":1690,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Vanilla Pâte à Choux","price":490,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Chocolate Pâte à Choux","price":490,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Chocolate Pistachio Croissant","price":790,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Tiramisu Cake (slice)","price":790,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Chocolate Mousse Cake (slice)","price":790,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Walnut Cheese Cake (slice)","price":690,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"San Sebastian Cheesecake (slice)","price":850,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"New York Cheesecake (slice)","price":850,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Drinks","name":"Soft Drink (250ml)","price":190,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Drinks","name":"Fresh Lime","price":290,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Drinks","name":"Mineral Water","price":null,"options":[{"name":"Small","price":90},{"name":"Large","price":190}],"desc":"","best":false}]};
+var API = {"url": "https://vfkogzspocwpgsyhyayv.supabase.co", "key": "sb_publishable_OYIyxRX_BxJyrKStyaVsXQ_J018r7el"};
 var PHOTOS = {
   'Golden Bowl Special Chowmein': 'special-chowmein', 'Beef Chilli Dry': 'beef-chilli-dry', 'Sweet and Sour Chicken': 'sweet-sour-chicken',
   'Chicken Platter': 'chicken-platter', 'Beef Platter': 'beef-platter', 'Egg Fried Rice': 'egg-fried-rice', 'Dynamite Shrimps': 'dynamite-shrimps',
@@ -418,11 +420,27 @@ function thumb(it, cls){
     : '<div class="th tile ' + (cls || '') + '"><svg viewBox="0 0 230.48 116.24"><use href="#gb"/></svg></div>';
 }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, 1600); }
+function toast(t, ms){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, ms || 1600); }
+function typing(on){ $('sub').textContent = on ? 'typing…' : 'Business account'; $('sub').className = on ? 'typing' : ''; }
+
+/* ── kitchen link: demo orders go to the real kitchen screen; if it cannot be reached the demo carries on offline ── */
+function api(p){
+  if (!API.url) return Promise.resolve(null);
+  var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 8000);
+  return fetch(API.url + '/rest/v1/rpc/demo_chat', { method: 'POST', signal: ctl ? ctl.signal : undefined,
+      headers: { apikey: API.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: Object.assign({ phone: S.phone }, p) }) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; })
+    .then(function(x){ clearTimeout(timer); setLink(!!x); return x; });
+}
+function setLink(on){
+  $('linkTxt').textContent = on ? '🟢 Connected to the kitchen screen' : '🟠 Kitchen screen not reachable, orders stay on this screen';
+}
 
 /* ── state ── */
 var S;
-function fresh(){ return { lang: 'en', basket: [], order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', orderNo: 20 + Math.floor(Math.random() * 30), seq: 0 }; }
+function fresh(){ return { lang: 'en', basket: [], order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', orderNo: 20 + Math.floor(Math.random() * 30), seq: 0,
+  phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false }; }
 S = fresh();
 function lineKey(l){ return l.i + '|' + (l.o || ''); }
 function addTo(list, i, o, q){
@@ -442,7 +460,7 @@ var msgs = $('msgs');
 function scrollDown(){ msgs.scrollTop = msgs.scrollHeight; }
 function intro(){
   msgs.innerHTML = '<div class="intro"><span class="av"><svg viewBox="0 0 230.48 116.24"><use href="#gb"/></svg></span><b>Golden Bowl</b><span>Business account</span><span>Asian restaurant · Faisalabad</span></div>' +
-    '<div class="day"><span>Today</span></div><div class="note">🧪 Demo chat. Messages stay on this screen and are not sent to anyone.</div>';
+    '<div class="day"><span>Today</span></div><div class="note">🧪 Demo chat. Orders go to the Golden Bowl kitchen screen as demo orders. Nothing is sent to anyone\'s WhatsApp.</div>';
   S.lastSide = '';
 }
 function row(side, inner, extra){
@@ -463,10 +481,11 @@ var MORE_BTNS = [{ label: '➕ Add more' }, { label: '✅ Checkout' }];
 
 /* bot replies queue one after another with a typing pause, like a real chat */
 var queue = Promise.resolve();
+function report(e){ console.error('demo:', e); } // a failed step must never block the replies after it
 function bot(text, opts){
   opts = opts || {};
   var seq = S.seq;
-  queue = queue.then(function(){
+  queue = queue.catch(report).then(function(){
     if (seq !== S.seq) return;
     document.querySelectorAll('.tick').forEach(function(t){ t.classList.add('read'); });
     $('sub').textContent = 'typing…'; $('sub').className = 'typing';
@@ -623,17 +642,45 @@ function placeOrder(f){
     return bot(t('Delivery needs a minimum order of *Rs 2,500*. Your order is ' + money(sum(S.order)) + ', so please add ' + money(MIN_DELIVERY - sum(S.order)) + ' more, or choose 🛍️ Takeaway at checkout.',
       'Delivery ke liye kam se kam *Rs 2,500* ka order zaroori hai. Aap ka order ' + money(sum(S.order)) + ' ka hai, ' + money(MIN_DELIVERY - sum(S.order)) + ' ka mazeed add kar lein, ya checkout par 🛍️ Takeaway chun lein.'), { buttons: MORE_BTNS });
   }
-  var no = ++S.orderNo, lines = S.order.slice(), total = sum(lines);
-  S.last = { no: no, lines: lines, total: total, type: f.type, addr: f.addr, name: f.name, status: 'PENDING' };
+  var lines = S.order.slice(), seq = S.seq;
   S.order = [];
+  queue = queue.catch(report).then(function(){
+    if (seq !== S.seq) return;
+    typing(true);
+    return api({ action: 'order', name: f.name, contactPhone: f.phone, orderType: f.type, address: f.addr, notes: f.notes,
+                 lines: lines.map(function(l){ return { name: ITEMS[l.i].name, option: l.o, qty: l.q }; }) });
+  }).then(function(res){ // never return bot() here: it waits on this same queue
+    if (seq !== S.seq) return;
+    typing(false);
+    if (res && res.ok) return void received(f, lines, res);
+    if (res && res.error === 'ORDERS_PAUSED'){
+      S.order = lines;
+      return void bot(t('So sorry 🙏 Our kitchen is very busy right now and has paused new WhatsApp orders' + (res.reopenAt ? ' until *' + res.reopenAt + '*' : ' for a short while') + '. Your cart is saved, please check out again then.',
+        'Maazrat 🙏 Is waqt kitchen bohat busy hai aur naye WhatsApp orders' + (res.reopenAt ? ' *' + res.reopenAt + '* tak' : ' thori dair ke liye') + ' band hain. Aap ka cart save hai, tab dobara checkout kar lein.'));
+    }
+    if (res && res.item && /SOLD_OUT|UNKNOWN_ITEM|BAD_OPTION/.test(res.error)){
+      S.order = lines.filter(function(l){ return ITEMS[l.i].name !== res.item; });
+      return void bot(t('Sorry 🙏 *' + res.item + '* is not available right now, so I took it out of your order.', 'Maazrat 🙏 *' + res.item + '* is waqt available nahi, is liye order se nikal diya hai.') +
+        (S.order.length ? '\n' + receipt(S.order) : ''), { buttons: S.order.length ? MORE_BTNS : MENU_BTNS });
+    }
+    received(f, lines, null); // kitchen not reachable: the demo carries on offline
+  });
+}
+function received(f, lines, res){
+  var live = !!res, no = live ? res.orderId : ++S.orderNo;
+  S.last = { no: no, lines: lines, total: live ? res.total : sum(lines), type: f.type, addr: f.addr, name: f.name, status: 'PENDING', live: live, eta: '' };
+  var bill = live && res.subtotal !== sum(lines) ? '🧾 *Your order*\n' + res.items.split(', ').join('\n') + '\n*Subtotal: ' + money(res.subtotal) + '*' : receipt(lines);
+  if (live && res.taxes && res.taxes.length) bill += '\n' + res.taxes.map(function(x){ return x.name + ': ' + money(x.amount); }).join('\n') + '\n*Total: ' + money(res.total) + '*';
   var where = f.type === 'Delivery' ? '🛵 Delivery to: ' + f.addr : '🛍️ Takeaway from Golden Bowl';
-  bot('✅ *Order received!* #' + no + '\n' + receipt(lines) + '\n' + where + '\n' + t('Our team is checking your order now. You will get a confirmation with the time shortly. Shukriya! 🙏',
+  bot('✅ *Order received!* #' + no + '\n' + bill + '\n' + where + '\n' + t('Our team is checking your order now. You will get a confirmation with the time shortly. Shukriya! 🙏',
     'Hamari team aap ka order check kar rahi hai. Thori dair mein time ke sath confirmation aa jayegi. Shukriya! 🙏'));
-  var seq = S.seq;
+  if (live) return watch(no);
+  var seq = S.seq; // offline: confirm by itself after a few seconds
   queue.then(function(){ return sleep(6500); }).then(function(){
     if (seq !== S.seq || !S.last || S.last.no !== no || S.last.status !== 'PENDING') return;
     S.last.status = 'APPROVED';
     var o = S.last, eta = o.type === 'Delivery' ? '45 min' : '20 min';
+    o.eta = eta;
     // same wording the kitchen screen sends when staff tap Approve
     bot('✅ *Order Confirmed!* #' + o.no + '\n\nAssalam o Alaikum' + (o.name ? ' ' + o.name : '') + ', your Golden Bowl order is confirmed.\n\n🧾 *Your order*\n' +
       o.lines.map(function(l){ return '• ' + l.q + 'x ' + ITEMS[l.i].name + (l.o ? ' (' + l.o + ')' : '') + '  ' + money(lineTotal(l)); }).join('\n') +
@@ -641,6 +688,21 @@ function placeOrder(f){
       (o.type === 'Delivery' ? '⏱ *Estimated delivery:* ' + eta + '\n📍 *Delivery to:* ' + o.addr : '⏱ *Ready for pickup in:* ' + eta + '\n📍 *Pickup:* ' + ADDRESS) +
       '\n\nShukriya for ordering from Golden Bowl! 🙏', { wait: 900 });
   });
+}
+// checks the kitchen every 3 seconds until staff tap Approve or Reject, then shows the WhatsApp message they send
+function watch(no){
+  var seq = S.seq, live = function(){ return seq === S.seq && S.last && S.last.no === no && S.last.status === 'PENDING'; };
+  (function tick(){
+    setTimeout(function(){
+      if (!live()) return;
+      api({ action: 'status' }).then(function(r){
+        if (!live()) return;
+        if (!r || !r.found || r.orderId !== no || r.status === 'PENDING') return tick();
+        S.last.status = r.status; S.last.eta = r.eta || ''; S.last.total = r.total; S.last.reason = r.rejectReason || '';
+        if (r.message) bot(r.message, { wait: 900 });
+      });
+    }, 3000);
+  })();
 }
 var NOT_ON_MENU = ['pizza', 'biryani', 'karahi', 'nihari', 'haleem', 'shawarma', 'kebab', 'kabab', 'tikka', 'paratha', 'naan', 'roti', 'pulao', 'daal', 'sajji', 'handi', 'zinger', 'broast', 'ice cream', 'icecream', 'coffee', 'latte', 'cappuccino', 'tea', 'chai', 'shake', 'milkshake'];
 
@@ -667,9 +729,9 @@ function understand(text){
 
   if (has(/\b(where|kahan|kidhar)\b.*\border\b|\border\b.*\b(status|kahan|kidhar|kab|kitni dair|kitni der|time)\b|\bstatus\b|how long|kitna time|kitni (dair|der)|\bkab (aye|aaye|aega|ayega|aayega|aaega|pohanche)/)) return status();
   if (has(/\bcancel|cansel/)) return cancelAsk();
-  if (has(/\b(talk|speak|baat)\b.*\b(person|human|staff|manager|team|insaan|banda|kisi)\b|\breal person\b|\bmanager\b|\bhuman\b/)) return bot(t('Sure 🙏 A team member will reply right here in this chat shortly.', 'Ji zaroor 🙏 Hamari team ka koi member isi chat mein jald reply karega.'));
+  if (has(/\b(talk|speak|baat)\b.*\b(person|human|staff|manager|team|insaan|banda|kisi)\b|\breal person\b|\bmanager\b|\bhuman\b/)) return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Wants to talk to staff: ' + text }), bot(t('Sure 🙏 A team member will reply right here in this chat shortly.', 'Ji zaroor 🙏 Hamari team ka koi member isi chat mein jald reply karega.'));
   if (has(/birthday|\bparty\b|\bevent|corporate|\bbook\b|booking|reserv|anniversary|gathering|\b\d+ (people|persons|person|guests|log|afrad|bande)\b/))
-    return bot(t('🎉 We would love to host you! Golden Bowl hosts birthdays, corporate dinners and large groups, with set menus and per head prices. I have passed your request to our team and they will call you back shortly to plan everything.',
+    return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: text }), bot(t('🎉 We would love to host you! Golden Bowl hosts birthdays, corporate dinners and large groups, with set menus and per head prices. I have passed your request to our team and they will call you back shortly to plan everything.',
       '🎉 Zaroor! Golden Bowl mein birthdays, corporate dinners aur bare groups ke liye set menus aur per head prices available hain. Main ne aap ki request team ko bhej di hai, woh jald aap ko call kar ke sab tay kar lenge.'));
 
   var orderish = has(/\b(want|order|add|get|give|need|chahiye|chahye|chaiye|chahie|de do|dedo|bhej|bhejein|send|lena|lene|mangwana|mangwani)\b/);
@@ -727,7 +789,9 @@ function status(){
   if (!o) return bot(t('I could not find an order from you today 😊 Would you like to place one?', 'Aaj aap ka koi order nahi mila 😊 Order karna chahenge?'), { buttons: [{ label: '🍽️ Order Food' }] });
   if (o.status === 'PENDING') return bot(t('Your order *#' + o.no + '* is with our team right now 👨‍🍳 You will get the confirmation with the time in a moment.', 'Aap ka order *#' + o.no + '* is waqt team ke paas hai 👨‍🍳 Thori dair mein time ke sath confirmation aa jayegi.'));
   if (o.status === 'CANCELLED') return bot(t('Your order *#' + o.no + '* was cancelled. You can place a new order anytime 🙏', 'Aap ka order *#' + o.no + '* cancel ho chuka hai. Aap kabhi bhi naya order kar sakte hain 🙏'));
-  var eta = o.type === 'Delivery' ? '45 min' : '20 min';
+  if (o.status === 'REJECTED') return bot(t('Sorry 🙏 We could not accept order *#' + o.no + '*' + (o.reason ? ' (' + o.reason + ')' : '') + '. You can place a new order anytime.',
+    'Maazrat 🙏 Order *#' + o.no + '* qabool nahi ho saka' + (o.reason ? ' (' + o.reason + ')' : '') + '. Aap kabhi bhi naya order kar sakte hain.'));
+  var eta = o.eta || (o.type === 'Delivery' ? '45 min' : '20 min');
   return bot(t('Your order *#' + o.no + '* is confirmed ✅ ' + (o.type === 'Delivery' ? 'It will reach you in about ' + eta + ' 🛵' : 'It will be ready for pickup in about ' + eta + ' 🛍️'),
     'Aap ka order *#' + o.no + '* confirm hai ✅ ' + (o.type === 'Delivery' ? 'Takreeban ' + eta + ' mein aap tak pohanch jayega 🛵' : 'Takreeban ' + eta + ' mein pickup ke liye tayyar hoga 🛍️')));
 }
@@ -740,16 +804,50 @@ function cancelAsk(){
   return bot(t('Cancel order *#' + o.no + '*?', 'Order *#' + o.no + '* cancel kar dein?'), { buttons: [{ label: 'Yes, cancel it' }, { label: 'No, keep it' }] });
 }
 function cancelNow(){
-  var o = S.last;
+  var o = S.last, seq = S.seq;
+  var done = function(){ o.status = 'CANCELLED'; bot(t('✅ Order *#' + o.no + '* has been cancelled. You can place a new order anytime 🙏', '✅ Order *#' + o.no + '* cancel ho gaya hai. Aap kabhi bhi naya order kar sakte hain 🙏')); };
   if (o.status !== 'PENDING') return cancelAsk();
-  o.status = 'CANCELLED';
-  return bot(t('✅ Order *#' + o.no + '* has been cancelled. You can place a new order anytime 🙏', '✅ Order *#' + o.no + '* cancel ho gaya hai. Aap kabhi bhi naya order kar sakte hain 🙏'));
+  if (!o.live) return done();
+  queue = queue.catch(report).then(function(){ if (seq !== S.seq) return; typing(true); return api({ action: 'cancel' }); }).then(function(r){
+    if (seq !== S.seq) return;
+    typing(false);
+    if (r && r.cancelled) return void done();
+    if (r && r.reason === 'ALREADY_APPROVED') return void bot(t('Sorry 🙏 Order *#' + o.no + '* was just confirmed and the kitchen has started preparing it, so it can no longer be cancelled.',
+      'Maazrat 🙏 Order *#' + o.no + '* abhi confirm ho gaya hai aur kitchen ne tayyari shuru kar di hai, is liye ab cancel nahi ho sakta.'));
+    bot(t('Sorry, I could not reach the kitchen just now 🙏 Please try again in a moment.', 'Maazrat, is waqt kitchen se rabta nahi ho saka 🙏 Thori dair mein dobara koshish karein.'));
+  });
+}
+
+/* ── respect: 3 polite warnings, then the bot stops replying, like the real one ── */
+var RUDE = /\b(idiots?|stupid|dumb|useless|moron|loser|shut ?up|fu+c+k\w*|fck|wtf|shit\w*|bitch\w*|bastard\w*|asshole\w*|ass|crap|screw you|go to hell|chup kar\w*|chup kro|bakwas|bewa?[kq]oo?f|bevakoof|gadh[aey]|gadhay|ullu|kutt[aeiy]\w*|harami\w*|haramzad\w*|kamin[aeiy]\w*|lanat|lanti|chutiy\w*|chutia|b[ae]h?e?n ?chod|madar ?chod|bkl|bsdk|tharki)\b/;
+var RUDE_UR = /کتے|کتا|حرامی|بکواس|بیوقوف|بے وقوف|گدھا|گدھے|کمینہ|کمینے|لعنت|چپ کر/;
+function warn(text){
+  var lang = detectLang(text); if (lang) S.lang = lang;
+  S.warns++;
+  if (S.warns === 1) return bot(t('Please keep the chat respectful 🙏 I am here to help with your Golden Bowl order. What would you like today?',
+    'Meharbani kar ke chat mein izzat ka khayal rakhein 🙏 Main aap ke Golden Bowl order mein madad ke liye haazir hoon. Aaj kya pasand karenge?'));
+  if (S.warns === 2) return bot(t('This is a second reminder 🙏 Please keep the chat respectful, otherwise I will not be able to reply on this chat.',
+    'Yeh doosri yaad dehani hai 🙏 Meharbani kar ke izzat se baat karein, warna main is chat par jawab nahi de sakunga.'));
+  S.muted = true;
+  bot(t('I am sorry, I cannot continue this chat 🙏 The Golden Bowl team can still see your messages.',
+    'Maazrat, main yeh chat jari nahi rakh sakta 🙏 Golden Bowl ki team aap ke messages dekh sakti hai.'));
+  var seq = S.seq;
+  return queue.then(function(){ if (seq === S.seq) toast('🔇 Bot muted after 3 warnings. Tap Restart chat to start over.', 4000); });
 }
 
 /* ── sending ── */
-function sendUser(text){
+function sendUser(text){ // whatever happens, the customer gets an answer
+  try { return handle(text); } catch (e){
+    report(e);
+    return bot(t('Sorry, I did not quite get that 😊 You can tap a button below or type your order, for example *2 Chicken Corn Soup Full*.',
+      'Maazrat, main samjha nahi 😊 Neeche button par tap karein ya apna order likh dein, jaise *2 Chicken Corn Soup Full*.'), { buttons: MENU_BTNS });
+  }
+}
+function handle(text){
   text = String(text || '').trim(); if (!text) return;
   row('out', fmt(text));
+  if (S.muted) return; // no reply and no AI cost after 3 warnings
+  if (RUDE.test(norm(text)) || RUDE_UR.test(text)) return warn(text);
   var b = text.replace(/^[^\w]+/u, '').toLowerCase();
   if (b === 'order food') { if (S.busy) return busyMsg(); return catalogMsg(); }
   if (b === 'best sellers') return bestSellers();
@@ -917,7 +1015,8 @@ $('sideChips').innerHTML = chipHtml; $('tipChips').innerHTML = chipHtml;
 function clock(){ $('sbTime').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); }
 clock(); setInterval(clock, 30000);
 intro(); syncCart(); syncSend();
-window.__demo = { S: function(){ return S; }, ITEMS: ITEMS, parseOrder: parseOrder };
+if (API.url) api({ action: 'status' }); else $('linkTxt').textContent = '⚪ Offline demo: orders stay on this screen';
+window.__demo = { S: function(){ return S; }, ITEMS: ITEMS, parseOrder: parseOrder, phone: function(){ return S.phone; } };
 })();
 </script>
 </body>
