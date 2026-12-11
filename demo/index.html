@@ -104,6 +104,15 @@ span.av,.who span.av,.intro span.av,.prof span.av,.biz span.av{display:grid;plac
 .order .th{width:56px;height:56px;border-radius:5px;flex:none}
 .order b{display:block;font-size:14.4px}
 .order span{display:block;font-size:13px;color:var(--muted)}
+.voice{display:flex;align-items:center;gap:9px;min-width:190px;padding:2px 2px 0}
+.voice .play{width:0;height:0;border-left:12px solid #54656f;border-top:7px solid transparent;border-bottom:7px solid transparent;flex:none}
+.voice .wave{flex:1;height:22px;background:repeating-linear-gradient(90deg,#8696a0 0 2px,transparent 2px 5px);-webkit-mask:linear-gradient(90deg,#000 0 100%);clip-path:polygon(0 40%,8% 20%,16% 55%,24% 10%,32% 45%,40% 25%,48% 60%,56% 15%,64% 50%,72% 30%,80% 55%,88% 20%,100% 45%,100% 60%,88% 80%,80% 45%,72% 70%,64% 50%,56% 85%,48% 40%,40% 75%,32% 55%,24% 90%,16% 45%,8% 80%,0 60%)}
+.voice span{font-size:12px;color:var(--muted)}
+.photo{display:block;width:220px;max-width:62vw;border-radius:6px;margin:-2px -4px 2px -5px}
+.callmsg{display:flex;align-items:center;gap:10px;font-size:14px;padding:2px 4px 0 0}
+.callmsg .ic{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center;flex:none}
+.callmsg .ic svg{width:18px;height:18px;fill:#ea0038}
+.callmsg span{display:block;font-size:12.5px;color:var(--muted)}
 .flowres{display:flex;gap:10px;align-items:center;margin:-2px -4px 4px -5px;background:rgba(0,0,0,.04);border-radius:6px;padding:8px 10px;font-size:13.5px}
 .flowres svg{fill:var(--teal);width:22px;height:22px}
 
@@ -433,6 +442,26 @@ function api(p){
     .catch(function(){ return null; })
     .then(function(x){ clearTimeout(timer); setLink(!!x); return x; });
 }
+// every message on this phone also shows in the staff website chat, like a real WhatsApp conversation
+function mirror(action, message){
+  if (API.url) api({ action: action, message: String(message).slice(0, 1000), name: S.last ? S.last.name : '' }).then(function(r){ if (r && action === 'say') staffState(r); });
+}
+function staffState(r){
+  if (typeof r.human === 'boolean') S.human = r.human;
+  if (S.muted && r.warnings === 0 && S.warns >= 3){ S.muted = false; S.warns = 0; } // staff tapped Turn AI back on
+}
+// what staff type on the staff website arrives here within a few seconds
+var inboxBusy = false;
+setInterval(function(){
+  if (!API.url || inboxBusy) return;
+  var seq = S.seq; inboxBusy = true;
+  api({ action: 'inbox', after: S.inboxAfter }).then(function(r){
+    inboxBusy = false;
+    if (!r || !r.ok || seq !== S.seq) return;
+    staffState(r);
+    (r.messages || []).forEach(function(m){ S.inboxAfter = Math.max(S.inboxAfter, m.id); bot(m.body, { quiet: true, wait: 500 }); });
+  });
+}, 3000);
 function setLink(on){
   $('linkTxt').textContent = on ? '🟢 Connected to the kitchen screen' : '🟠 Kitchen screen not reachable, orders cannot be sent right now';
 }
@@ -440,7 +469,7 @@ function setLink(on){
 /* ── state ── */
 var S;
 function fresh(){ return { lang: 'en', basket: [], order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', seq: 0,
-  phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false }; }
+  phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false, human: false, inboxAfter: 0 }; }
 S = fresh();
 function lineKey(l){ return l.i + '|' + (l.o || ''); }
 function addTo(list, i, o, q){
@@ -493,6 +522,7 @@ function bot(text, opts){
       if (seq !== S.seq) return;
       $('sub').textContent = 'Business account'; $('sub').className = '';
       row('in', (opts.top || '') + fmt(text), buttons(opts.buttons));
+      if (!opts.quiet) mirror('ai', text + (opts.flag ? '\n[FLAG:' + opts.flag + ']' : ''));
     });
   });
   return queue;
@@ -675,7 +705,7 @@ function received(f, lines, res){
   if (res.taxes && res.taxes.length) bill += '\n' + res.taxes.map(function(x){ return x.name + ': ' + money(x.amount); }).join('\n') + '\n*Total: ' + money(res.total) + '*';
   var where = f.type === 'Delivery' ? '🛵 Delivery to: ' + f.addr : '🛍️ Takeaway from Golden Bowl';
   bot('✅ *Order received!* #' + no + '\n' + bill + '\n' + where + '\n' + t('Our team is checking your order now. You will get a confirmation with the time shortly. Shukriya! 🙏',
-    'Hamari team aap ka order check kar rahi hai. Thori dair mein time ke sath confirmation aa jayegi. Shukriya! 🙏'));
+    'Hamari team aap ka order check kar rahi hai. Thori dair mein time ke sath confirmation aa jayegi. Shukriya! 🙏'), { quiet: true });
   watch(no); // only the kitchen confirms: the phone waits for staff to tap Approve or Reject
 }
 // checks the kitchen every 3 seconds until staff tap Approve or Reject, then shows the WhatsApp message they send
@@ -688,7 +718,7 @@ function watch(no){
         if (!live()) return;
         if (!r || !r.found || r.orderId !== no || r.status === 'PENDING') return tick();
         S.last.status = r.status; S.last.eta = r.eta || ''; S.last.total = r.total; S.last.reason = r.rejectReason || '';
-        if (r.message) bot(r.message, { wait: 900 });
+        if (r.message) bot(r.message, { wait: 900, quiet: true });
       });
     }, 3000);
   })();
@@ -812,13 +842,14 @@ var RUDE_UR = /کتے|کتا|حرامی|بکواس|بیوقوف|بے وقوف|گ
 function warn(text){
   var lang = detectLang(text); if (lang) S.lang = lang;
   S.warns++;
+  var w = { flag: 'ABUSE' };
   if (S.warns === 1) return bot(t('Please keep the chat respectful 🙏 I am here to help with your Golden Bowl order. What would you like today?',
-    'Meharbani kar ke chat mein izzat ka khayal rakhein 🙏 Main aap ke Golden Bowl order mein madad ke liye haazir hoon. Aaj kya pasand karenge?'));
+    'Meharbani kar ke chat mein izzat ka khayal rakhein 🙏 Main aap ke Golden Bowl order mein madad ke liye haazir hoon. Aaj kya pasand karenge?'), w);
   if (S.warns === 2) return bot(t('This is a second reminder 🙏 Please keep the chat respectful, otherwise I will not be able to reply on this chat.',
-    'Yeh doosri yaad dehani hai 🙏 Meharbani kar ke izzat se baat karein, warna main is chat par jawab nahi de sakunga.'));
+    'Yeh doosri yaad dehani hai 🙏 Meharbani kar ke izzat se baat karein, warna main is chat par jawab nahi de sakunga.'), w);
   S.muted = true;
   bot(t('I am sorry, I cannot continue this chat 🙏 The Golden Bowl team can still see your messages.',
-    'Maazrat, main yeh chat jari nahi rakh sakta 🙏 Golden Bowl ki team aap ke messages dekh sakti hai.'));
+    'Maazrat, main yeh chat jari nahi rakh sakta 🙏 Golden Bowl ki team aap ke messages dekh sakti hai.'), w);
   var seq = S.seq;
   return queue.then(function(){ if (seq === S.seq) toast('🔇 Bot muted after 3 warnings. Tap Restart chat to start over.', 4000); });
 }
@@ -834,7 +865,9 @@ function sendUser(text){ // whatever happens, the customer gets an answer
 function handle(text){
   text = String(text || '').trim(); if (!text) return;
   row('out', fmt(text));
+  mirror('say', text);
   if (S.muted) return; // no reply and no AI cost after 3 warnings
+  if (S.human) return; // staff are chatting from the staff website, the AI stays quiet
   if (RUDE.test(norm(text)) || RUDE_UR.test(text)) return warn(text);
   var b = text.replace(/^[^\w]+/u, '').toLowerCase();
   if (b === 'order food') { if (S.busy) return busyMsg(); return catalogMsg(); }
@@ -844,7 +877,30 @@ function handle(text){
   if (b === 'checkout') return checkout();
   return understand(text);
 }
-$('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); sendUser(v); });
+$('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) sendUser(v); else media('voice'); });
+/* ── voice notes, photos and calls: the bot can only read text, and says so politely ── */
+var MEDIA = {
+  voice: { tag: '[VOICE NOTE]', en: 'Thank you for your voice message 🙏 I am unable to listen to voice notes at the moment. Kindly type your message here and I will take care of it for you right away.',
+           ur: 'Aap ke voice message ka shukriya 🙏 Main is waqt voice notes nahi sun sakta. Meharbani farma kar apna paigham yahan likh dein, main foran aap ki madad karunga.' },
+  photo: { tag: '[PHOTO]', en: 'Thank you for sharing this 🙏 I am unable to open photos or files at the moment. Kindly describe what you need in a message and I will take care of it for you right away.',
+           ur: 'Bhejne ka shukriya 🙏 Main is waqt tasveerein ya files nahi khol sakta. Meharbani farma kar apni zaroorat likh kar bata dein, main foran aap ki madad karunga.' },
+  call: { tag: '[CALL]', en: 'Thank you for calling Golden Bowl 🙏 I am unable to take calls at the moment, but I would be glad to help you right here. Kindly type your message and I will take care of it for you.',
+          ur: 'Golden Bowl ko call karne ka shukriya 🙏 Main is waqt call receive nahi kar sakta, lekin yahin chat par aap ki madad ke liye haazir hoon. Meharbani farma kar apna paigham likh dein, main foran madad karunga.' }
+};
+function media(kind, video){
+  closeAll(); closeMenu();
+  var pics = ITEMS.filter(function(it){ return it.photo; });
+  row('out', kind === 'voice' ? '<div class="voice"><i class="play"></i><i class="wave"></i><span>0:0' + (4 + Math.floor(Math.random() * 6)) + '</span></div>'
+    : kind === 'photo' ? '<img class="photo" src="img/' + pics[Math.floor(Math.random() * pics.length)].photo + '.jpg" alt="Photo">'
+    : '<div class="callmsg"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-' + (video ? 'video' : 'call') + '"/></svg></span><div>' + (video ? 'Video call' : 'Voice call') + '<span>No answer</span></div></div>');
+  mirror('say', MEDIA[kind].tag);
+  if (S.muted || S.human) return;
+  bot(t(MEDIA[kind].en, MEDIA[kind].ur));
+}
+$('camBtn').addEventListener('click', function(){ media('photo'); });
+document.querySelector('[aria-label="Attach"]').addEventListener('click', function(){ media('photo'); });
+document.querySelector('[aria-label="Call"]').addEventListener('click', function(){ media('call'); });
+document.querySelector('[aria-label="Video call"]').addEventListener('click', function(){ media('call', true); });
 function syncSend(){ $('sendIcon').innerHTML = '<use href="#' + ($('input').value.trim() ? 'i-send' : 'i-mic') + '"/>'; $('camBtn').style.display = $('input').value.trim() ? 'none' : ''; }
 $('input').addEventListener('input', syncSend);
 msgs.addEventListener('click', function(e){
@@ -931,7 +987,9 @@ $('placeBtn').addEventListener('click', function(){
   closeAll();
   row('out', '<div class="order">' + thumb(first) + '<div><b>🛒 ' + count(b) + (count(b) === 1 ? ' item' : ' items') + '</b><span>' + money(sum(b)) + ' (estimated total)</span></div></div>');
   b.forEach(function(l){ addTo(S.order, l.i, l.o, l.q); });
+  mirror('say', '🛒 ' + b.map(function(l){ return l.q + 'x ' + ITEMS[l.i].name + (l.o ? ' (' + l.o + ')' : ''); }).join(', '));
   S.basket = []; syncCart();
+  if (S.muted || S.human) return;
   if (S.busy) return busyMsg();
   showReceipt();
 });

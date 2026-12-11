@@ -952,7 +952,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       addr = '<div class="c-addr">📍 ' + esc(label) + '<a href="' + esc(url) + '" target="_blank" rel="noopener">Map</a></div>';
     }
     var phone = digits(x.phone), contact = digits(x.contactPhone);
-    var links = '<button class="lnk" type="button" data-act="chat" data-phone="' + phone + '" data-name="' + esc(x.name) + '">💬 Chat</button>' +
+    var links = '<button class="lnk" type="button" data-act="chat" data-phone="' + phone + '" data-name="' + esc(x.name) + '">💬 Message customer</button>' +
                 (/^920000000/.test(phone) ? '' : '<a class="lnk" href="tel:+' + phone + '">📞 ' + esc(prettyPhone(phone)) + '</a>');
     if (contact && contact.slice(-10) !== phone.slice(-10)) links += '<a class="lnk" href="tel:' + contact + '">📞 ' + esc(contact) + '</a>';
     var foot;
@@ -968,7 +968,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       if (x.status === 'APPROVED' || x.status === 'REJECTED'){
         if (x.waStatus === 'SENT') wa = '<div class="wa-ok">✓ Customer notified on WhatsApp</div>';
         else if (x.waStatus === 'QUEUED') wa = '<div class="wa-wait">Sending WhatsApp to the customer…</div>';
-        else if (x.waStatus === 'DEMO') wa = '<div class="wa-wait">🧪 Demo order: the customer message is in 💬 Chat, nothing was sent</div>';
+        else if (x.waStatus === 'DEMO') wa = '<div class="wa-wait">🧪 Demo order: the message went to the demo phone, nothing was sent on WhatsApp</div>';
         else if (x.waStatus) wa = '<div class="wa-warn">Customer not messaged: ' + esc(x.waStatus === 'NOT CONNECTED' ? 'WhatsApp not connected yet' : x.waStatus.replace(/^FAILED:\s*/, '')) + '</div>';
         if (/^FAILED/.test(x.waStatus) || (x.waStatus === 'NOT CONNECTED' && state.waConnected))
           wa += '<button class="btn btn-ghost" type="button" data-act="resend" data-id="' + x.id + '">📲 Resend WhatsApp</button>';
@@ -1008,7 +1008,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       var p = digits(q.phone);
       return '<div class="qcard"><div class="q-top"><b>' + esc(q.name) + '</b><span>' + esc(q.time) + '</span></div>' +
         '<p>' + esc(q.inquiry) + '</p><div class="row">' +
-        '<button class="lnk" type="button" data-act="chat" data-phone="' + p + '" data-name="' + esc(q.name) + '">💬 Chat</button>' +
+        '<button class="lnk" type="button" data-act="chat" data-phone="' + p + '" data-name="' + esc(q.name) + '">💬 Message customer</button>' +
         (/^920000000/.test(p) ? '' : '<a class="lnk" href="tel:+' + p + '">📞 Call</a>') +
         '<button class="lnk" type="button" data-act="resolve" data-id="' + q.dbId + '">✔ Resolved</button></div></div>';
     }).join('');
@@ -1285,7 +1285,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
   function chatHuman(c){ return !!(c && c.human_mode && (!c.human_until || Date.parse(c.human_until) > Date.now())); }
   function chatListHtml(){
     var list = state.chats;
-    if (!list.length) return '<div class="empty"><div class="big">No chats yet</div>Customer conversations from the last day show here. Tap 💬 Chat on an order or a query to message a customer.</div>';
+    if (!list.length) return '<div class="empty"><div class="big">No chats yet</div>Customer conversations from the last day show here. Tap 💬 Message customer on an order or a query to talk to them.</div>';
     return '<div class="chat-list">' + list.map(function(c){
       var human = chatHuman(c);
       return '<button class="chat-row' + (human ? ' human' : '') + '" type="button" data-chat="' + esc(c.wa_phone) + '" data-name="' + esc(c.customer_name) + '">' +
@@ -1299,7 +1299,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
     closeSheets();
     state.chat = { phone: phone, name: name || 'Customer', msgs: [], info: null };
     $('chName').textContent = state.chat.name;
-    $('chSub').textContent = prettyPhone(phone);
+    $('chSub').textContent = /^920000000/.test(phone) ? '🧪 Demo customer' : prettyPhone(phone);
     $('chMode').innerHTML = ''; $('chWarn').textContent = ''; $('chText').value = '';
     $('chLog').innerHTML = '<div class="msg-note">Loading chat…</div>';
     openSheet('chatSheet');
@@ -1337,7 +1337,8 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       : '<span>🤖 The AI is answering this customer' + (i && i.warnings ? ' (⚠️ ' + i.warnings + ' of 3 warnings)' : '') + '. Sending a message pauses the AI.</span>' +
         '<button class="btn btn-ghost" type="button" data-chatmode="on">✋ Take over</button>';
     var last = i && i.last_inbound_at ? Date.parse(i.last_inbound_at) : 0;
-    $('chWarn').textContent = !state.waConnected ? 'WhatsApp is not connected yet, so messages are saved here but not delivered.'
+    $('chWarn').textContent = /^920000000/.test(c.phone) ? '🧪 Demo customer: your messages go to the demo phone, nothing is sent on WhatsApp.'
+      : !state.waConnected ? 'WhatsApp is not connected yet, so messages are saved here but not delivered.'
       : (!last || Date.now() - last > 24 * 3600e3) ? 'WhatsApp only delivers these messages within 24 hours of the customer\'s last message.' : '';
     var log = $('chLog');
     var atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
