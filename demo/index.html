@@ -423,10 +423,10 @@ function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function toast(t, ms){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, ms || 1600); }
 function typing(on){ $('sub').textContent = on ? 'typing…' : 'Business account'; $('sub').className = on ? 'typing' : ''; }
 
-/* ── kitchen link: demo orders go to the real kitchen screen; if it cannot be reached the demo carries on offline ── */
+/* ── kitchen link: demo orders go to the real kitchen screen; if it cannot be reached the order is not sent and the cart is kept ── */
 function api(p){
   if (!API.url) return Promise.resolve(null);
-  var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 8000);
+  var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
   return fetch(API.url + '/rest/v1/rpc/demo_chat', { method: 'POST', signal: ctl ? ctl.signal : undefined,
       headers: { apikey: API.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: Object.assign({ phone: S.phone }, p) }) })
     .then(function(r){ return r.ok ? r.json() : null; })
@@ -434,12 +434,12 @@ function api(p){
     .then(function(x){ clearTimeout(timer); setLink(!!x); return x; });
 }
 function setLink(on){
-  $('linkTxt').textContent = on ? '🟢 Connected to the kitchen screen' : '🟠 Kitchen screen not reachable, orders stay on this screen';
+  $('linkTxt').textContent = on ? '🟢 Connected to the kitchen screen' : '🟠 Kitchen screen not reachable, orders cannot be sent right now';
 }
 
 /* ── state ── */
 var S;
-function fresh(){ return { lang: 'en', basket: [], order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', orderNo: 20 + Math.floor(Math.random() * 30), seq: 0,
+function fresh(){ return { lang: 'en', basket: [], order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', seq: 0,
   phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false }; }
 S = fresh();
 function lineKey(l){ return l.i + '|' + (l.o || ''); }
@@ -663,31 +663,20 @@ function placeOrder(f){
       return void bot(t('Sorry 🙏 *' + res.item + '* is not available right now, so I took it out of your order.', 'Maazrat 🙏 *' + res.item + '* is waqt available nahi, is liye order se nikal diya hai.') +
         (S.order.length ? '\n' + receipt(S.order) : ''), { buttons: S.order.length ? MORE_BTNS : MENU_BTNS });
     }
-    received(f, lines, null); // kitchen not reachable: the demo carries on offline
+    S.order = lines; // kitchen not reachable: never pretend the order went through
+    bot(t('Sorry 🙏 I could not reach the kitchen just now, so your order was not sent. Your cart is saved, please tap *Checkout* again in a minute.',
+      'Maazrat 🙏 Is waqt kitchen se rabta nahi ho saka, is liye order nahi gaya. Aap ka cart save hai, thori dair mein dobara *Checkout* karein.'), { buttons: MORE_BTNS });
   });
 }
 function received(f, lines, res){
-  var live = !!res, no = live ? res.orderId : ++S.orderNo;
-  S.last = { no: no, lines: lines, total: live ? res.total : sum(lines), type: f.type, addr: f.addr, name: f.name, status: 'PENDING', live: live, eta: '' };
-  var bill = live && res.subtotal !== sum(lines) ? '🧾 *Your order*\n' + res.items.split(', ').join('\n') + '\n*Subtotal: ' + money(res.subtotal) + '*' : receipt(lines);
-  if (live && res.taxes && res.taxes.length) bill += '\n' + res.taxes.map(function(x){ return x.name + ': ' + money(x.amount); }).join('\n') + '\n*Total: ' + money(res.total) + '*';
+  var no = res.orderId;
+  S.last = { no: no, lines: lines, total: res.total, type: f.type, addr: f.addr, name: f.name, status: 'PENDING', eta: '' };
+  var bill = res.subtotal !== sum(lines) ? '🧾 *Your order*\n' + res.items.split(', ').join('\n') + '\n*Subtotal: ' + money(res.subtotal) + '*' : receipt(lines);
+  if (res.taxes && res.taxes.length) bill += '\n' + res.taxes.map(function(x){ return x.name + ': ' + money(x.amount); }).join('\n') + '\n*Total: ' + money(res.total) + '*';
   var where = f.type === 'Delivery' ? '🛵 Delivery to: ' + f.addr : '🛍️ Takeaway from Golden Bowl';
   bot('✅ *Order received!* #' + no + '\n' + bill + '\n' + where + '\n' + t('Our team is checking your order now. You will get a confirmation with the time shortly. Shukriya! 🙏',
     'Hamari team aap ka order check kar rahi hai. Thori dair mein time ke sath confirmation aa jayegi. Shukriya! 🙏'));
-  if (live) return watch(no);
-  var seq = S.seq; // offline: confirm by itself after a few seconds
-  queue.then(function(){ return sleep(6500); }).then(function(){
-    if (seq !== S.seq || !S.last || S.last.no !== no || S.last.status !== 'PENDING') return;
-    S.last.status = 'APPROVED';
-    var o = S.last, eta = o.type === 'Delivery' ? '45 min' : '20 min';
-    o.eta = eta;
-    // same wording the kitchen screen sends when staff tap Approve
-    bot('✅ *Order Confirmed!* #' + o.no + '\n\nAssalam o Alaikum' + (o.name ? ' ' + o.name : '') + ', your Golden Bowl order is confirmed.\n\n🧾 *Your order*\n' +
-      o.lines.map(function(l){ return '• ' + l.q + 'x ' + ITEMS[l.i].name + (l.o ? ' (' + l.o + ')' : '') + '  ' + money(lineTotal(l)); }).join('\n') +
-      '\n💰 *Total:* ' + money(o.total) + '\n' +
-      (o.type === 'Delivery' ? '⏱ *Estimated delivery:* ' + eta + '\n📍 *Delivery to:* ' + o.addr : '⏱ *Ready for pickup in:* ' + eta + '\n📍 *Pickup:* ' + ADDRESS) +
-      '\n\nShukriya for ordering from Golden Bowl! 🙏', { wait: 900 });
-  });
+  watch(no); // only the kitchen confirms: the phone waits for staff to tap Approve or Reject
 }
 // checks the kitchen every 3 seconds until staff tap Approve or Reject, then shows the WhatsApp message they send
 function watch(no){
@@ -807,7 +796,6 @@ function cancelNow(){
   var o = S.last, seq = S.seq;
   var done = function(){ o.status = 'CANCELLED'; bot(t('✅ Order *#' + o.no + '* has been cancelled. You can place a new order anytime 🙏', '✅ Order *#' + o.no + '* cancel ho gaya hai. Aap kabhi bhi naya order kar sakte hain 🙏')); };
   if (o.status !== 'PENDING') return cancelAsk();
-  if (!o.live) return done();
   queue = queue.catch(report).then(function(){ if (seq !== S.seq) return; typing(true); return api({ action: 'cancel' }); }).then(function(r){
     if (seq !== S.seq) return;
     typing(false);
@@ -1015,7 +1003,7 @@ $('sideChips').innerHTML = chipHtml; $('tipChips').innerHTML = chipHtml;
 function clock(){ $('sbTime').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); }
 clock(); setInterval(clock, 30000);
 intro(); syncCart(); syncSend();
-if (API.url) api({ action: 'status' }); else $('linkTxt').textContent = '⚪ Offline demo: orders stay on this screen';
+if (API.url) api({ action: 'status' }); else $('linkTxt').textContent = '⚪ Not linked to a kitchen screen';
 window.__demo = { S: function(){ return S; }, ITEMS: ITEMS, parseOrder: parseOrder, phone: function(){ return S.phone; } };
 })();
 </script>
