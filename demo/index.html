@@ -405,6 +405,7 @@ var PHOTOS = {
   'Mushroom Steak White': 'mushroom-steak-white', 'Moroccan Chicken Steak': 'moroccan-steak'
 };
 var ADDRESS = 'Green Mall East, W Canal Road, Saeed Colony, Faisalabad';
+var MAPS = 'https://maps.app.goo.gl/GnTSgpBCSkkB62FA7';
 var MIN_DELIVERY = 2500;
 var SAMPLES = ['Assalam o Alaikum', 'Menu dikha dein', '2 special chowmein and 1 corn soup full', 'Do you have dynamite shrimps?',
   'Timing kya hai?', 'Do you deliver to Madina Town?', 'Birthday party for 20 people on Saturday', 'Where is my order?', 'I want a pizza'];
@@ -418,7 +419,7 @@ var CATS = [POPULAR].concat(MENU.cats);
 function money(n){ return 'Rs ' + Number(n).toLocaleString('en-US'); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function fmt(s){ // WhatsApp formatting: *bold*, _italic_, new lines
-  return esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g, '$1<i>$2</i>').replace(/\n/g, '<br>');
+  return esc(s).replace(/https?:\/\/[^\s<]+/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g, '$1<i>$2</i>').replace(/\n/g, '<br>');
 }
 function now(){ return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(); }
 function unitPrice(it, opt){ if (opt){ var o = it.options.filter(function(x){ return x.name === opt; })[0]; return o ? o.price : 0; } return it.price || 0; }
@@ -600,8 +601,8 @@ function welcome(salam){
 }
 function catalogMsg(){
   if (S.busy) return busyMsg();
-  return bot(t('Here is our full menu with photos and prices 👇 Tap any dish to add it to your cart, then send the cart here.',
-    'Hamara poora menu photos aur prices ke sath yahan hai 👇 Kisi bhi dish par tap kar ke cart mein add karein, phir cart yahan bhej dein.'), {
+  return bot(t('Thank you for your interest in Golden Bowl! 😊 Here is our complete menu with photos and prices. If you would like a recommendation or have any dietary preference, I will be happy to help. Tap any dish to add it to your cart, then send the cart here 👇',
+    'Golden Bowl mein dilchaspi ka shukriya! 😊 Hamara mukammal menu photos aur prices ke sath yahan hai. Agar aap ko koi recommendation chahiye ya khane mein koi khaas pasand hai to main khushi se madad karunga. Kisi bhi dish par tap kar ke cart mein add karein, phir cart yahan bhej dein 👇'), {
     top: '<div class="cat-msg"><img src="img/cover.jpg" alt=""><div><b>Golden Bowl catalog</b><span>' + ITEMS.length + ' dishes · Pan Asian and Coco Rush</span></div></div>',
     buttons: [{ label: 'View catalog', act: 'catalog', icon: 'i-list' }]
   });
@@ -610,9 +611,24 @@ function bestSellers(){
   return bot(t('⭐ Our guests love these the most:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nJust tell me what you would like, for example *2 Special Chowmein*.',
     '⭐ Hamare guests ki sab se pasandeeda dishes:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nBas bata dein kya chahiye, jaise *2 Special Chowmein*.'), S.order.length ? { buttons: MORE_BTNS } : {});
 }
+// decor reservations, as set by the Golden Bowl team
+function decor(text){
+  var n = norm(text), notes = [], ur = [];
+  var people = +((n.match(/\b(\d+)\s*(people|persons|person|guests|log|afrad|bande|members|pax)\b/) || [])[1] || 0);
+  var tm = n.match(/\b(\d{1,2})(?:[: ](\d{2}))?\s*(pm|am|baje)\b/);
+  if (/\b(friday|jumma|jumma?h|monday|peer|pir)\b/.test(n)){ notes.push('Decor bookings are not available on *Fridays and Mondays*. Could another day work for you?'); ur.push('*Jumma aur Peer* ko decor bookings available nahi hain. Kya koi aur din aap ke liye theek rahega?'); }
+  if (/roof ?top|chhat/.test(n) && people && people < 15){ notes.push('The *rooftop* is reserved for groups of 15 to 20 persons or more, so for ' + people + ' guests we would set up your decor in our family hall.'); ur.push('*Rooftop* sirf 15 se 20 ya us se zyada afrad ke group ke liye hai, is liye ' + people + ' mehmanon ke liye decor family hall mein hoga.'); }
+  if (tm && tm[3] !== 'am' && ((+tm[1] > 8 && +tm[1] < 12) || (+tm[1] === 8 && +(tm[2] || 0) > 0))){ notes.push('Decor bookings are available until *8:00 PM*. Could an earlier arrival time work for you?'); ur.push('Decor bookings *8:00 PM* tak hain. Kya thora pehle aana mumkin hoga?'); }
+  if (/\b(today|tomorrow|aaj|kal)\b/.test(n)){ notes.push('Decor needs to be booked at least *2 days in advance*, so today or tomorrow may not be possible.'); ur.push('Decor kam az kam *2 din pehle* book karni hoti hai, is liye aaj ya kal shayad mumkin na ho.'); }
+  api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Decor booking: ' + text });
+  return bot(t('🎉 Thank you for choosing Golden Bowl for your celebration!' + (notes.length ? '\n\n' + notes.join('\n') : '') +
+      '\n\n*How our decor reservations work*\n• Every day except Friday and Monday, until 8:00 PM\n• Please book at least 2 days in advance\n• Rooftop decor is for groups of 15 to 20 persons or more\n• Full decor charges are paid in advance, and 50% is refunded on cancellation\n• Your table is held for 15 minutes after your arrival time\n• We do not have a private area for decor\n\nTo reserve, kindly share your *name, contact number, number of persons, date and arrival time*. Our team will then call you to confirm the decor package and charges 🙏',
+    '🎉 Apni khushi ke liye Golden Bowl chunne ka shukriya!' + (ur.length ? '\n\n' + ur.join('\n') : '') +
+      '\n\n*Hamari decor reservation ka tareeqa*\n• Jumma aur Peer ke ilawa har din, 8:00 PM tak\n• Kam az kam 2 din pehle book karein\n• Rooftop decor 15 se 20 ya us se zyada afrad ke group ke liye hai\n• Decor ki poori raqam advance mein adaa hoti hai, cancel karne par 50% wapas milta hai\n• Aap ki table arrival time ke baad 15 minute tak hold rahti hai\n• Decor ke liye koi private area nahi hai\n\nReservation ke liye apna *naam, contact number, afrad ki tadaad, tareekh aur aane ka waqt* bhej dein. Hamari team aap ko call kar ke decor package aur charges confirm kar degi 🙏'));
+}
 function hours(){
-  return bot(t('🕚 We are open every day, *11:00 AM to 12:00 AM*.\n📍 ' + ADDRESS + '. Parking and family hall available.\n🛵 *FREE delivery* on orders of Rs 2,500 or more, about 45 minutes.\n🛍️ Takeaway: order about 15 minutes before you arrive.',
-    '🕚 Hum roz *11:00 AM se 12:00 AM* tak open hain.\n📍 ' + ADDRESS + '. Parking aur family hall available hai.\n🛵 Rs 2,500 ya us se zyada ke order par *FREE delivery*, takreeban 45 minute.\n🛍️ Takeaway: aane se takreeban 15 minute pehle order kar dein.'));
+  return bot(t('Thank you for reaching out! 😊\n🕚 We are open every day, *11:00 AM to 12:00 AM*.\n📍 ' + ADDRESS + '. Parking and family hall available.\n🗺️ Directions: ' + MAPS + '\n🛵 Delivery: about 45 minutes, in selected areas, *FREE* on orders of Rs 2,500 or more.\n🛍️ Takeaway: ready in 15 to 20 minutes.\nWe would love to welcome you soon!',
+    'Rabta karne ka shukriya! 😊\n🕚 Hum roz *11:00 AM se 12:00 AM* tak open hain.\n📍 ' + ADDRESS + '. Parking aur family hall available hai.\n🗺️ Rasta: ' + MAPS + '\n🛵 Delivery: takreeban 45 minute, makhsoos areas mein, Rs 2,500 ya us se zyada ke order par *FREE*.\n🛍️ Takeaway: 15 se 20 minute mein tayyar.\nHum aap ka intezar karenge!'));
 }
 function busyMsg(){
   var at = new Date(Date.now() + 30 * 60000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -749,6 +765,9 @@ function understand(text){
   if (has(/\b(where|kahan|kidhar)\b.*\border\b|\border\b.*\b(status|kahan|kidhar|kab|kitni dair|kitni der|time)\b|\bstatus\b|how long|kitna time|kitni (dair|der)|\bkab (aye|aaye|aega|ayega|aayega|aaega|pohanche)/)) return status();
   if (has(/\bcancel|cansel/)) return cancelAsk();
   if (has(/\b(talk|speak|baat)\b.*\b(person|human|staff|manager|team|insaan|banda|kisi)\b|\breal person\b|\bmanager\b|\bhuman\b/)) return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Wants to talk to staff: ' + text }), bot(t('Sure 🙏 A team member will reply right here in this chat shortly.', 'Ji zaroor 🙏 Hamari team ka koi member isi chat mein jald reply karega.'));
+  if (has(/\bprivate\b|separate (room|area|hall|space)|\bcabin\b|alag (jagah|room|hall)/)) return bot(t('We are sorry 🙏 We do not have a private area for decor. Our family hall is a lovely option, and for groups of 15 to 20 persons or more, decor is also available on our rooftop.',
+    'Maazrat 🙏 Decor ke liye hamare paas koi private area nahi hai. Hamara family hall ek acha intikhab hai, aur 15 se 20 ya us se zyada afrad ke group ke liye rooftop par bhi decor available hai.'));
+  if (has(/decor|decorat|sajaw|birthday|anniversary|surprise|roof ?top|\bchhat\b/)) return decor(text);
   if (has(/birthday|\bparty\b|\bevent|corporate|\bbook\b|booking|reserv|anniversary|gathering|\b\d+ (people|persons|person|guests|log|afrad|bande)\b/))
     return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: text }), bot(t('🎉 We would love to host you! Golden Bowl hosts birthdays, corporate dinners and large groups, with set menus and per head prices. I have passed your request to our team and they will call you back shortly to plan everything.',
       '🎉 Zaroor! Golden Bowl mein birthdays, corporate dinners aur bare groups ke liye set menus aur per head prices available hain. Main ne aap ki request team ko bhej di hai, woh jald aap ko call kar ke sab tay kar lenge.'));
@@ -776,10 +795,11 @@ function understand(text){
   }
   if (has(/\b(timing|timings|hours|open|close|closing|opening|khul|band|address|location|located|where are you|kahan (hai|hain|ho)|kidhar (hai|hain|ho)|direction|map|parking)\b/)) return hours();
   if (has(/deliver|delivery|charges|minimum|min order/))
-    return bot(t('Yes 🛵 Delivery is *FREE* on orders of Rs 2,500 or more and takes about 45 minutes. Add your address at checkout and our team will confirm it with your order.',
-      'Ji haan 🛵 Rs 2,500 ya us se zyada ke order par delivery *FREE* hai aur takreeban 45 minute lagte hain. Checkout par apna address likh dein, team order ke sath confirm kar degi.'));
-  if (has(/\bdeal|discount|offer|promo|loyalty|student/)) return bot(t('We have no food deals right now, but bank card discounts and loyalty cards are available. Our team confirms them at payment 😊',
-    'Is waqt koi food deal nahi hai, lekin bank card discounts aur loyalty cards available hain. Team payment ke waqt confirm kar deti hai 😊'));
+    return bot(t('Thank you for asking 🛵 We deliver to selected areas of Faisalabad. Delivery takes about 45 minutes and is *FREE* on orders of Rs 2,500 or more. Please add your address at checkout and our team will confirm your area with your order. Takeaway is ready in 15 to 20 minutes.',
+      'Poochne ka shukriya 🛵 Hum Faisalabad ke makhsoos areas mein delivery karte hain. Delivery mein takreeban 45 minute lagte hain aur Rs 2,500 ya us se zyada ke order par *FREE* hai. Checkout par apna address likh dein, team order ke sath aap ka area confirm kar degi. Takeaway 15 se 20 minute mein tayyar hota hai.'));
+  if (has(/\bdeal|discount|offer|promo|loyalty|student/)) return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Wants the discount file: ' + text }),
+    bot(t('Thank you for asking! 😊 Our team will share our current discount details with you here shortly.',
+      'Poochne ka shukriya! 😊 Hamari team jald hi hamare maujooda discounts ki tafseel aap ko yahin bhej degi.'));
   if (has(/payment|\bpay\b|jazz ?cash|easy ?paisa|\bcard\b|\bcash\b|\bbank\b|transfer/))
     return bot(t('We accept cash, debit or credit card, bank transfer, JazzCash and Easypaisa 💳 For a transfer, our team shares the details when confirming your order.',
       'Hum cash, debit ya credit card, bank transfer, JazzCash aur Easypaisa lete hain 💳 Transfer ke liye team order confirm karte waqt details bhej degi.'));
