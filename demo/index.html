@@ -124,6 +124,8 @@ span.av,.who span.av,.intro span.av,.prof span.av,.biz span.av{display:grid;plac
 .voice .wave{flex:1;height:22px;background:repeating-linear-gradient(90deg,#8696a0 0 2px,transparent 2px 5px);-webkit-mask:linear-gradient(90deg,#000 0 100%);clip-path:polygon(0 40%,8% 20%,16% 55%,24% 10%,32% 45%,40% 25%,48% 60%,56% 15%,64% 50%,72% 30%,80% 55%,88% 20%,100% 45%,100% 60%,88% 80%,80% 45%,72% 70%,64% 50%,56% 85%,48% 40%,40% 75%,32% 55%,24% 90%,16% 45%,8% 80%,0 60%)}
 .voice span{font-size:12px;color:var(--muted)}
 .photo{display:block;width:220px;max-width:62vw;border-radius:6px;margin:-2px -4px 2px -5px}
+.vid{display:block;width:220px;max-width:62vw;aspect-ratio:9/16;object-fit:cover;border-radius:6px;margin:-2px -4px 2px -5px;background:#111}
+.cap{margin-top:5px}
 .callmsg{display:flex;align-items:center;gap:10px;font-size:14px;padding:2px 4px 0 0}
 .callmsg .ic{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center;flex:none}
 .callmsg .ic svg{width:18px;height:18px;fill:#ea0038}
@@ -327,6 +329,18 @@ var PHOTOS = {
 };
 var ADDRESS = 'Green Mall East, W Canal Road, Saeed Colony, Faisalabad';
 // the restaurant's own menus, sent as PDFs like on WhatsApp
+// single files the AI sends with a caption, like WhatsApp media messages
+var FILES = {
+  breakfast: { kind: 'doc', file: 'menus/golden-bowl-breakfast-menu.pdf', name: 'Golden Bowl Breakfast Menu.pdf', info: '2 pages · PDF · 60 KB' },
+  discounts: { kind: 'doc', file: 'menus/golden-bowl-card-discounts.pdf', name: 'Golden Bowl Card Discounts.pdf', info: '3 pages · PDF · 439 KB' },
+  hbl: { kind: 'img', file: 'media/hbl-40-off.jpg', alt: 'Golden Bowl: flat 40% off on HBL cards, 11 to 20 December' },
+  decor: { kind: 'video', file: 'media/golden-bowl-decor.mp4', poster: 'media/golden-bowl-decor-poster.jpg' }
+};
+function fileHtml(f){
+  if (f.kind === 'doc') return docHtml(f);
+  if (f.kind === 'img') return '<a href="' + f.file + '" target="_blank" rel="noopener"><img class="photo" src="' + f.file + '" alt="' + esc(f.alt) + '"></a>';
+  return '<video class="vid" src="' + f.file + '" poster="' + f.poster + '" controls playsinline preload="none" aria-label="Golden Bowl decor video"></video>';
+}
 var MENU_PDFS = [
   { file: 'menus/golden-bowl-menu.pdf', name: 'Golden Bowl Menu.pdf', info: '11 pages · PDF · 1.1 MB' },
   { file: 'menus/golden-bowl-signature-menu.pdf', name: 'Golden Bowl Signature Menu.pdf', info: '6 pages · PDF · 494 KB' },
@@ -399,12 +413,16 @@ var MENU_BTNS = [{ label: '🍽️ Order Food' }, { label: '⭐ Best Sellers' },
 var MORE_BTNS = [{ label: '✅ Confirm order' }, { label: '➕ Add more' }];
 // the AI's markers arrive as the same short notes the staff chat shows; here they become what WhatsApp shows
 var NOTES = { '(sent the main menu buttons)': 'menu', '(sent Confirm order / Add more buttons)': 'more', '(sent the 3 menu PDFs)': 'docs',
-              '(sent the checkout screen)': 'flow', '(sent the menu list)': '', '(sent the catalog)': '' };
+              '(sent the checkout screen)': 'flow', '(sent the menu list)': '', '(sent the catalog)': '',
+              '(sent the breakfast menu PDF)': 'breakfast', '(sent the card discounts PDF)': 'discounts',
+              '(sent the HBL offer picture)': 'hbl', '(sent the decor video)': 'decor' };
 function show(m){ // one message from the AI, the staff or the kitchen
   var body = String(m.body || ''), parts = {};
   Object.keys(NOTES).forEach(function(n){ if (body.indexOf(n) >= 0){ body = body.split(n).join(''); if (NOTES[n]) parts[NOTES[n]] = true; } });
   body = body.trim();
   var btns = parts.menu ? MENU_BTNS : parts.more ? MORE_BTNS : null;
+  var one = Object.keys(FILES).filter(function(k){ return parts[k]; })[0];
+  if (one) return void row('in', fileHtml(FILES[one]) + (body ? '<div class="cap">' + fmt(body) + '</div>' : ''), buttons(btns));   // the text is the file's caption
   if (body) row('in', fmt(body), buttons(btns));
   else if (btns) row('in', parts.menu ? 'What would you like to do? 👇' : 'Anything else? 🛒', buttons(btns));
   if (parts.docs) MENU_PDFS.forEach(function(d){ row('in', docHtml(d)); });
