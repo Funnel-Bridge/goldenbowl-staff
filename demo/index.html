@@ -419,7 +419,7 @@ function poll(){
     typing(S.waiting > 0);
   });
 }
-(function loop(){ poll(); setTimeout(loop, S.waiting ? 1000 : 3000); })();
+(function loop(){ poll(); setTimeout(loop, S.waiting ? 500 : 3000); })();   // quick checks only while a reply is on its way
 
 /* ── sending: what the customer types, taps or sends goes to the AI ── */
 function send(text, html){
