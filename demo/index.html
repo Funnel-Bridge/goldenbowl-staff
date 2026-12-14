@@ -430,7 +430,7 @@ function setLink(on){
 /* ── state ── */
 var S;
 function fresh(){ return { lang: 'en', order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', seq: 0,
-  phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false, human: false, inboxAfter: 0 }; }
+  phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false, human: false, inboxAfter: 0, turn: 0, offer: null }; }
 S = fresh();
 function lineKey(l){ return l.i + '|' + (l.o || ''); }
 function addTo(list, i, o, q){
@@ -504,7 +504,7 @@ var STOP = 'i want would like please pls plz and with the of to me for order add
 function norm(s){
   return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/&/g, ' and ').replace(/\s+/g, ' ').replace(/sweet and sour/g, 'sweetnsour').replace(/hot and sour/g, 'hotnsour').replace(/fish and chips/g, 'fishnchips')
-    .replace(/chow mein|chowmin|chowmeen|chowmien|chowmen/g, 'chowmein').replace(/\b(coke|pepsi|sprite|fanta|7up|cold drink|colddrink|soft drink)s?\b/g, 'softdrink')
+    .replace(/chow mein|chow main|show mein|chowmin|chowmeen|chowmien|chowmen|chowmain|chowmine|chaumin|chaumein|showmein/g, 'chowmein').replace(/\b(coke|pepsi|sprite|fanta|7up|cold drink|colddrink|soft drink)s?\b/g, 'softdrink')
     .replace(/\b(\d+)\s*x\b/g, '$1 ').replace(/\bx\s*(\d+)\b/g, '$1 ')
     .replace(/[^a-z0-9؀-ۿ]+/g, ' ').trim();
 }
@@ -512,7 +512,21 @@ function stem(w){ return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slic
 function toks(s){ return norm(s).split(' ').filter(function(w){ return w.length > 1 || /\d/.test(w); }).map(stem); }
 GENERIC = GENERIC.map(stem); STOP = STOP.map(stem);
 ITEMS.forEach(function(it){ it.t = toks(it.name.replace(/\(.*?\)/g, '')).filter(function(w){ return STOP.indexOf(w) < 0; }); });
-function same(a, b){ return a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5)); } // tolerates typos like manchoorian
+function lev(a, b){ // edit distance, for typos like "showmein"
+  var prev = [], cur, k, j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (k = 1; k <= a.length; k++){
+    cur = [k];
+    for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[k - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function same(a, b){ // tolerates typos like manchoorian or showmein, but not fries vs fried
+  if (a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5))) return true;
+  var short = Math.min(a.length, b.length), gap = Math.abs(a.length - b.length);
+  return (short >= 6 && gap <= 1 && lev(a, b) <= 1) || (short >= 8 && gap <= 2 && lev(a, b) <= 2);
+}
 function score(it, words){
   var m = it.t.filter(function(t){ return words.some(function(w){ return same(t, w); }); });
   return { it: it, m: m.length, r: m.length / it.t.length, strong: m.length >= 2 || (m.length === 1 && GENERIC.indexOf(m[0]) < 0) };
@@ -544,9 +558,11 @@ function parseOrder(text){
     if (!sc.length) return;
     var bestM = Math.max.apply(null, sc.map(function(x){ return x.m; }));
     var top = sc.filter(function(x){ return x.m === bestM; });
+    var mine = top.filter(function(x){ return offered().indexOf(x.it) >= 0; });
+    if (mine.length) top = mine;
     var bestR = Math.max.apply(null, top.map(function(x){ return x.r; }));
     var winners = top.filter(function(x){ return x.r === bestR; });
-    var cands = winners.length === 1 ? winners : top;
+    var cands = winners.length === 1 && (winners[0].strong || top.length === 1) ? winners : top;
     out.push({ cands: cands.map(function(x){ return x.it; }), q: qtyIn(words), words: words, weak: !cands.some(function(x){ return x.strong; }) });
   });
   return out;
@@ -569,9 +585,44 @@ function menuMsg(){
 function addMoreMsg(){
   return bot(t('Of course 😊 What else would you like? Just type it here.', 'Zaroor 😊 Aur kya pasand karenge? Bas yahan likh dein.'));
 }
+function item(name){ return ITEMS.filter(function(it){ return it.name === name; })[0]; }
+function offer(names){ S.offer = { items: names.map(item).filter(Boolean), turn: S.turn }; }
+function offered(){ return S.offer && S.turn - S.offer.turn <= 2 ? S.offer.items : []; } // only for the next two messages
 function bestSellers(){
-  return bot(t('⭐ Our guests love these the most:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nJust tell me what you would like, for example *2 Special Chowmein*.',
-    '⭐ Hamare guests ki sab se pasandeeda dishes:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nBas bata dein kya chahiye, jaise *2 Special Chowmein*.'), S.order.length ? { buttons: MORE_BTNS } : {});
+  offer(['Golden Bowl Special Chowmein', 'Golden Bowl Special Soup']);
+  return bot(t('⭐ Our guests love these the most:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nWould you like me to add one of these for you? Tap below, or type your order, for example *2 Special Chowmein*.',
+    '⭐ Hamare guests ki sab se pasandeeda dishes:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nKya main in mein se koi aap ke order mein add kar doon? Neeche tap karein, ya order likh dein, jaise *2 Special Chowmein*.'),
+    { buttons: [{ label: '🍜 Special Chowmein' }, { label: '🍲 Special Soup' }, { label: '✅ Add both' }] });
+}
+// "yes", "add both", "the first one", "can you do that for me" after the bot suggested dishes
+function takeOffer(text){
+  var offers = offered(), n = norm(text);
+  if (!offers.length || parseOrder(text).length) return null;
+  var pick = /\b(first|1st|pehl[aeiy])\b/.test(n) ? [offers[0]] : (/\b(second|2nd|other one|dusr[aeiy]|doosr[aeiy])\b/.test(n) && offers[1]) ? [offers[1]] : null;
+  var yes = /\b(yes|yeah|yep|yup|ok|okay|sure|both|all of them|go ahead|do (that|it|this)|for me|sounds good|perfect|great|lets do|let s do|(take|add|order|get|have|want) (it|them|both|that|those|these|this)|theek|thik|kar do|kardo|de do|dedo|haan|han|ji|jee|zaroor|wohi|yehi|done)\b/.test(n);
+  if (!pick && (!yes || /\b(no|nahi|nai|nah|not|dont|don t|mat)\b/.test(n))) return null;
+  S.offer = null;
+  if (S.busy) return busyMsg();
+  var list = pick || offers;
+  if (list.length > 2) return addParsed([{ cands: list, q: 1, words: [] }]); // asks which one
+  var q = +((n.match(/\b(\d{1,2})\b/) || [])[1] || 1);
+  bot(t('Of course 😊 ' + (list.length > 1 ? 'Adding both for you.' : 'Adding *' + list[0].name + '* for you.'),
+    'Ji zaroor 😊 ' + (list.length > 1 ? 'Dono add kar raha hoon.' : '*' + list[0].name + '* add kar raha hoon.')), { wait: 500 });
+  return addParsed(list.map(function(it){ return { cands: [it], q: q, words: toks(text) }; }));
+}
+// "remove the soup", "soup hata do"
+function removeItems(text){
+  var found = parseOrder(text.replace(/remove|delete|hata ?do|hatao|hata|nikal ?do|nikalo|nikal|take out/gi, ' '));
+  var gone = [];
+  S.order = S.order.filter(function(l){
+    var hit = found.some(function(f){ return f.cands.indexOf(ITEMS[l.i]) >= 0; });
+    if (hit) gone.push(ITEMS[l.i].name);
+    return !hit;
+  });
+  if (!gone.length) return bot(t('Which item would you like me to remove? Your order has: ', 'Kaun si cheez nikaal doon? Aap ke order mein hai: ') + S.order.map(function(l){ return '*' + ITEMS[l.i].name + '*'; }).join(', '));
+  if (!S.order.length) return bot(t('Done 👍 I have removed *' + gone.join(', ') + '*. Your order is now empty. What would you like instead?', 'Ho gaya 👍 *' + gone.join(', ') + '* nikaal diya. Aap ka order ab khali hai. Is ki jagah kya pasand karenge?'), { buttons: MENU_BTNS });
+  bot(t('Done 👍 I have removed *' + gone.join(', ') + '*.', 'Ho gaya 👍 *' + gone.join(', ') + '* nikaal diya.'), { wait: 500 });
+  return showReceipt();
 }
 // decor reservations, as set by the Golden Bowl team
 function decor(text){
@@ -723,13 +774,16 @@ function understand(text){
     var done = answerPending(text);
     if (done) return done;
   }
+  var took = takeOffer(text);
+  if (took) return took;
+  if (S.order.length && has(/\b(remove|delete|hata|hatao|nikal|nikalo|take out)\b/)) return removeItems(text);
 
   if (has(/\b(where|kahan|kidhar)\b.*\border\b|\border\b.*\b(status|kahan|kidhar|kab|kitni dair|kitni der|time)\b|\bstatus\b|how long|kitna time|kitni (dair|der)|\bkab (aye|aaye|aega|ayega|aayega|aaega|pohanche)/)) return status();
   if (has(/\bcancel|cansel/)) return cancelAsk();
   if (has(/\b(talk|speak|baat)\b.*\b(person|human|staff|manager|team|insaan|banda|kisi)\b|\breal person\b|\bmanager\b|\bhuman\b/)) return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Wants to talk to staff: ' + text }), bot(t('Sure 🙏 A team member will reply right here in this chat shortly.', 'Ji zaroor 🙏 Hamari team ka koi member isi chat mein jald reply karega.'));
   if (has(/\bprivate\b|separate (room|area|hall|space)|\bcabin\b|alag (jagah|room|hall)/)) return bot(t('We are sorry 🙏 We do not have a private area for decor. Our family hall is a lovely option, and for groups of 15 to 20 persons or more, decor is also available on our rooftop.',
     'Maazrat 🙏 Decor ke liye hamare paas koi private area nahi hai. Hamara family hall ek acha intikhab hai, aur 15 se 20 ya us se zyada afrad ke group ke liye rooftop par bhi decor available hai.'));
-  if (has(/decor|decorat|sajaw|birthday|anniversary|surprise|roof ?top|\bchhat\b/)) return decor(text);
+  if (has(/decor|decorat|sajaw|birthday|anniversary|surprise(?! me\b)|roof ?top|\bchhat\b/)) return decor(text);
   if (has(/birthday|\bparty\b|\bevent|corporate|\bbook\b|booking|reserv|anniversary|gathering|\b\d+ (people|persons|person|guests|log|afrad|bande)\b/))
     return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: text }), bot(t('🎉 We would love to host you! Golden Bowl hosts birthdays, corporate dinners and large groups, with set menus and per head prices. I have passed your request to our team and they will call you back shortly to plan everything.',
       '🎉 Zaroor! Golden Bowl mein birthdays, corporate dinners aur bare groups ke liye set menus aur per head prices available hain. Main ne aap ki request team ko bhej di hai, woh jald aap ko call kar ke sab tay kar lenge.'));
@@ -752,8 +806,9 @@ function understand(text){
   var miss = NOT_ON_MENU.filter(function(d){ return n.indexOf(d) >= 0; })[0];
   if (miss){
     var D = miss.replace(/^\w/, function(c){ return c.toUpperCase(); });
-    return bot(t('Sorry, *' + D + '* is not on our menu 😊 You might love our *Golden Bowl Special Chowmein* (Rs 1,790), a guest favourite ⭐',
-      'Maazrat, *' + D + '* hamare menu mein nahi hai 😊 Aap hamari *Golden Bowl Special Chowmein* (Rs 1,790) try karein, yeh hamari best seller hai ⭐'));
+    offer(['Golden Bowl Special Chowmein']);
+    return bot(t('Sorry, *' + D + '* is not on our menu 😊 You might love our *Golden Bowl Special Chowmein* (Rs 1,790), a guest favourite ⭐ Shall I add it for you?',
+      'Maazrat, *' + D + '* hamare menu mein nahi hai 😊 Aap hamari *Golden Bowl Special Chowmein* (Rs 1,790) try karein, yeh hamari best seller hai ⭐ Add kar doon?'));
   }
   if (has(/\b(timing|timings|hours|open|close|closing|opening|khul|band|address|location|located|where are you|kahan (hai|hain|ho)|kidhar (hai|hain|ho)|direction|map|parking)\b/)) return hours();
   if (has(/deliver|delivery|charges|minimum|min order/))
@@ -766,7 +821,7 @@ function understand(text){
     return bot(t('We accept cash, debit or credit card, bank transfer, JazzCash and Easypaisa 💳 For a transfer, our team shares the details when confirming your order.',
       'Hum cash, debit ya credit card, bank transfer, JazzCash aur Easypaisa lete hain 💳 Transfer ke liye team order confirm karte waqt details bhej degi.'));
   if (has(/\bhalal\b/)) return bot(t('Yes, all our food is 100% halal ✅', 'Ji haan, hamara sara khana 100% halal hai ✅'));
-  if (has(/\bveg\b|vegetarian|vegan|sabzi/)) return bot(t('🥦 Vegetarian options: *Vegetable Chowmein* (Rs 1,390), *Vegetable Fried Rice* (Rs 1,490) and *Steamed White Rice* (Rs 1,190). For strict dietary needs, add a note at checkout and the kitchen will confirm.',
+  if (has(/\bveg\b|vegetarian|vegan|sabzi/)) return offer(['Vegetable Chowmein', 'Vegetable Fried Rice', 'Steamed White Rice']), bot(t('🥦 Vegetarian options: *Vegetable Chowmein* (Rs 1,390), *Vegetable Fried Rice* (Rs 1,490) and *Steamed White Rice* (Rs 1,190). For strict dietary needs, add a note at checkout and the kitchen will confirm.',
     '🥦 Vegetarian mein: *Vegetable Chowmein* (Rs 1,390), *Vegetable Fried Rice* (Rs 1,490) aur *Steamed White Rice* (Rs 1,190). Agar koi khaas parhez ho to checkout par note likh dein, kitchen confirm kar dega.'));
   if (has(/spic|mirch|less oil|no onion|extra sauce|kam tez/)) return bot(t('Of course 😊 Just add it to the notes at checkout, for example *less spicy* or *no onions*, and the kitchen will take care of it.',
     'Bilkul 😊 Checkout par notes mein likh dein, jaise *kam spicy* ya *pyaz nahi*, kitchen khayal rakhega.'));
@@ -777,7 +832,7 @@ function understand(text){
   if (has(/panda/)) return bot(t('We are on Foodpanda too, but Foodpanda prices are different. WhatsApp orders use our own restaurant prices 😊', 'Hum Foodpanda par bhi hain, lekin wahan prices mukhtalif hain. WhatsApp orders par hamari restaurant prices lagti hain 😊'));
   if (has(/\bcheckout\b|check out|place order|confirm order|\bthat s all\b|\bthats all\b|\bbas\b|\bdone\b/)) return checkout();
   if (has(/add more|aur add|more items/)) return addMoreMsg();
-  if (has(/\bbest|popular|recommend|famous|suggest|must try|acha kya|kya acha/)) return bestSellers();
+  if (has(/\bbest|popular|recommend|famous|suggest|must try|acha kya|kya acha|surprise me|you (choose|pick|decide)|(pick|choose|order) for me|what should i (get|order|have|try)/)) return bestSellers();
   if (has(/\bmenu\b|catalog|\border\b|khana|\bfood\b|dishes|kya (hai|milta)|what do you have/)) return menuMsg();
   if (has(/thank|thanks|\bthx\b|shukriya|shukria|jazak/)) return bot(t('You are most welcome! 😊 Enjoy your meal.', 'Aap ka bohat shukriya! 😊 Khana enjoy karein.'));
   if (has(/salam|slam|\baoa\b/)) return welcome(true);
@@ -857,6 +912,7 @@ function handle(text){
   if (b === 'hours & address') return hours();
   if (b === 'add more') return addMoreMsg();
   if (b === 'checkout' || b === 'confirm order') return checkout();
+  S.turn++;
   return understand(text);
 }
 $('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) sendUser(v); else media('voice'); });
