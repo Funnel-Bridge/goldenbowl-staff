@@ -104,6 +104,10 @@ span.av,.who span.av,.intro span.av,.prof span.av,.biz span.av{display:grid;plac
 .order .th{width:56px;height:56px;border-radius:5px;flex:none}
 .order b{display:block;font-size:14.4px}
 .order span{display:block;font-size:13px;color:var(--muted)}
+.doc{display:flex;align-items:center;gap:10px;min-width:220px;max-width:270px;background:rgba(0,0,0,.045);border-radius:7px;padding:9px 10px;margin:-1px -3px 3px -4px;color:inherit;text-decoration:none}
+.doc .pdf{width:34px;height:40px;border-radius:4px;background:#e5252a;color:#fff;font:700 10px/40px system-ui;text-align:center;flex:none}
+.doc b{display:block;color:#111b21;font-size:14px;font-weight:500;line-height:1.3;word-break:break-word}
+.doc span{font-size:12px;color:var(--muted)}
 .voice{display:flex;align-items:center;gap:9px;min-width:190px;padding:2px 2px 0}
 .voice .play{width:0;height:0;border-left:12px solid #54656f;border-top:7px solid transparent;border-bottom:7px solid transparent;flex:none}
 .voice .wave{flex:1;height:22px;background:repeating-linear-gradient(90deg,#8696a0 0 2px,transparent 2px 5px);-webkit-mask:linear-gradient(90deg,#000 0 100%);clip-path:polygon(0 40%,8% 20%,16% 55%,24% 10%,32% 45%,40% 25%,48% 60%,56% 15%,64% 50%,72% 30%,80% 55%,88% 20%,100% 45%,100% 60%,88% 80%,80% 45%,72% 70%,64% 50%,56% 85%,48% 40%,40% 75%,32% 55%,24% 90%,16% 45%,8% 80%,0 60%)}
@@ -309,50 +313,6 @@ textarea.inp{resize:none;height:76px}
         </div>
       </section>
 
-      <!-- catalog home -->
-      <section class="view" id="catalogView">
-        <div class="bar">
-          <button class="ib" type="button" data-back aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
-          <div class="ttl"><b>Golden Bowl</b><span id="catCount">Catalog</span></div>
-          <button class="ib" type="button" id="searchBtn" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
-          <button class="ib" type="button" data-cart aria-label="Cart"><svg class="i"><use href="#i-cart"/></svg><span class="badge" data-badge></span></button>
-        </div>
-        <div class="search" id="searchBox"><input id="searchInput" type="search" placeholder="Search dishes"></div>
-        <div class="scroll" id="catalogBody"></div>
-        <div class="cartbar" data-cartbar><button class="big" type="button" data-cart></button></div>
-      </section>
-
-      <!-- one collection -->
-      <section class="view" id="collView">
-        <div class="bar">
-          <button class="ib" type="button" data-back aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
-          <div class="ttl"><b id="collTitle"></b><span id="collCount"></span></div>
-          <button class="ib" type="button" data-cart aria-label="Cart"><svg class="i"><use href="#i-cart"/></svg><span class="badge" data-badge></span></button>
-        </div>
-        <div class="scroll" id="collBody"></div>
-        <div class="cartbar" data-cartbar><button class="big" type="button" data-cart></button></div>
-      </section>
-
-      <!-- product -->
-      <section class="view" id="productView">
-        <div class="bar">
-          <button class="ib" type="button" data-back aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
-          <div class="ttl"><b>Golden Bowl</b></div>
-          <button class="ib" type="button" data-cart aria-label="Cart"><svg class="i"><use href="#i-cart"/></svg><span class="badge" data-badge></span></button>
-        </div>
-        <div class="scroll" id="productBody"></div>
-      </section>
-
-      <!-- cart -->
-      <section class="view" id="cartView">
-        <div class="bar">
-          <button class="ib" type="button" data-back aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
-          <div class="ttl"><b>Your cart</b><span id="cartSub"></span></div>
-        </div>
-        <div class="scroll" id="cartBody"></div>
-        <div class="cartbar on" style="display:block"><button class="big" type="button" id="placeBtn">Place order</button></div>
-      </section>
-
       <!-- business profile -->
       <section class="view" id="profileView">
         <div class="bar">
@@ -364,7 +324,7 @@ textarea.inp{resize:none;height:76px}
 
       <div class="dim" id="dim"></div>
       <div class="flow" id="flow" role="dialog" aria-label="Checkout">
-        <div class="fh"><button type="button" id="flowClose" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button><b>Checkout</b></div>
+        <div class="fh"><button type="button" id="flowClose" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button><b>Your details</b></div>
         <form id="flowForm" novalidate>
           <h4>Almost done 🎉</h4>
           <p class="lead">Add your details and we will send your order to the kitchen.</p>
@@ -373,10 +333,10 @@ textarea.inp{resize:none;height:76px}
             <label><input type="radio" name="otype" value="Delivery" checked> 🛵 Delivery</label>
             <label><input type="radio" name="otype" value="Takeaway"> 🛍️ Takeaway</label>
           </div>
-          <label class="fl" for="fName">Name</label>
-          <input class="inp" id="fName" placeholder="Your name">
-          <label class="fl" for="fPhone">Phone number</label>
-          <input class="inp" id="fPhone" inputmode="tel" value="0300 1234567">
+          <label class="fl" for="fFirst">First name</label>
+          <input class="inp" id="fFirst" autocomplete="given-name" placeholder="First name">
+          <label class="fl" for="fLast">Last name</label>
+          <input class="inp" id="fLast" autocomplete="family-name" placeholder="Last name">
           <div id="addrWrap">
             <label class="fl" for="fAddr">Delivery address</label>
             <textarea class="inp" id="fAddr" placeholder="House, street, area"></textarea>
@@ -406,14 +366,18 @@ var PHOTOS = {
 };
 var ADDRESS = 'Green Mall East, W Canal Road, Saeed Colony, Faisalabad';
 var MAPS = 'https://maps.app.goo.gl/GnTSgpBCSkkB62FA7';
+// the restaurant's own menus, sent as PDFs like on WhatsApp
+var MENU_PDFS = [
+  { file: 'menus/golden-bowl-menu.pdf', name: 'Golden Bowl Menu.pdf', info: '11 pages · PDF · 1.1 MB' },
+  { file: 'menus/golden-bowl-signature-menu.pdf', name: 'Golden Bowl Signature Menu.pdf', info: '6 pages · PDF · 494 KB' },
+  { file: 'menus/coco-rush-desserts.pdf', name: 'Coco Rush Desserts.pdf', info: '1 page · PDF · 1.7 MB' }
+];
 var MIN_DELIVERY = 2500;
 var SAMPLES = ['Assalam o Alaikum', 'Menu dikha dein', '2 special chowmein and 1 corn soup full', 'Do you have dynamite shrimps?',
   'Timing kya hai?', 'Do you deliver to Madina Town?', 'Birthday party for 20 people on Saturday', 'Where is my order?', 'I want a pizza'];
 
 var $ = function(id){ return document.getElementById(id); };
 var ITEMS = MENU.items.map(function(it, i){ it.i = i; it.photo = PHOTOS[it.name] || ''; return it; });
-var POPULAR = '⭐ Popular';
-var CATS = [POPULAR].concat(MENU.cats);
 
 /* ── helpers ── */
 function money(n){ return 'Rs ' + Number(n).toLocaleString('en-US'); }
@@ -425,10 +389,6 @@ function now(){ return new Date().toLocaleTimeString('en-US', { hour: 'numeric',
 function unitPrice(it, opt){ if (opt){ var o = it.options.filter(function(x){ return x.name === opt; })[0]; return o ? o.price : 0; } return it.price || 0; }
 function priceText(it){ return it.options.length ? it.options.map(function(o){ return o.name + ' ' + money(o.price); }).join(', ') : money(it.price); }
 function fromPrice(it){ return it.options.length ? 'From ' + money(Math.min.apply(null, it.options.map(function(o){ return o.price; }))) : money(it.price); }
-function thumb(it, cls){
-  return it && it.photo ? '<img class="th ' + (cls || '') + '" src="img/' + it.photo + '.jpg" alt="" loading="lazy">'
-    : '<div class="th tile ' + (cls || '') + '"><svg viewBox="0 0 230.48 116.24"><use href="#gb"/></svg></div>';
-}
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function toast(t, ms){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, ms || 1600); }
 function typing(on){ $('sub').textContent = on ? 'typing…' : 'Business account'; $('sub').className = on ? 'typing' : ''; }
@@ -469,7 +429,7 @@ function setLink(on){
 
 /* ── state ── */
 var S;
-function fresh(){ return { lang: 'en', basket: [], order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', seq: 0,
+function fresh(){ return { lang: 'en', order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', seq: 0,
   phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false, human: false, inboxAfter: 0 }; }
 S = fresh();
 function lineKey(l){ return l.i + '|' + (l.o || ''); }
@@ -480,7 +440,6 @@ function addTo(list, i, o, q){
 function lineName(l){ return ITEMS[l.i].name + (l.o ? ' (' + l.o + ')' : ''); }
 function lineTotal(l){ return l.q * unitPrice(ITEMS[l.i], l.o); }
 function sum(list){ return list.reduce(function(a, l){ return a + lineTotal(l); }, 0); }
-function count(list){ return list.reduce(function(a, l){ return a + l.q; }, 0); }
 function receipt(list){
   return '🧾 *Your order*\n' + list.map(function(l){ return l.q + 'x ' + lineName(l) + '  ' + money(lineTotal(l)); }).join('\n') + '\n*Subtotal: ' + money(sum(list)) + '*';
 }
@@ -507,7 +466,7 @@ function buttons(list){
   }).join('') + '</div>';
 }
 var MENU_BTNS = [{ label: '🍽️ Order Food' }, { label: '⭐ Best Sellers' }, { label: '📍 Hours & Address' }];
-var MORE_BTNS = [{ label: '➕ Add more' }, { label: '✅ Checkout' }];
+var MORE_BTNS = [{ label: '✅ Confirm order' }, { label: '➕ Add more' }];
 
 /* bot replies queue one after another with a typing pause, like a real chat */
 var queue = Promise.resolve();
@@ -523,7 +482,7 @@ function bot(text, opts){
       if (seq !== S.seq) return;
       $('sub').textContent = 'Business account'; $('sub').className = '';
       row('in', (opts.top || '') + fmt(text), buttons(opts.buttons));
-      if (!opts.quiet) mirror('ai', text + (opts.flag ? '\n[FLAG:' + opts.flag + ']' : ''));
+      if (!opts.quiet) mirror('ai', (opts.say || text) + (opts.flag ? '\n[FLAG:' + opts.flag + ']' : ''));
     });
   });
   return queue;
@@ -599,13 +558,16 @@ function welcome(salam){
   return bot(hello + t('Welcome to *Golden Bowl*, Modern Asian Cuisine and Coco Rush continental, all in one place. What would you like today?',
     '*Golden Bowl* mein khush aamdeed. Modern Asian aur Coco Rush continental, sab ek jagah. Aaj kya pasand karenge?'), { buttons: MENU_BTNS });
 }
-function catalogMsg(){
+function menuMsg(){
   if (S.busy) return busyMsg();
-  return bot(t('Thank you for your interest in Golden Bowl! 😊 Here is our complete menu with photos and prices. If you would like a recommendation or have any dietary preference, I will be happy to help. Tap any dish to add it to your cart, then send the cart here 👇',
-    'Golden Bowl mein dilchaspi ka shukriya! 😊 Hamara mukammal menu photos aur prices ke sath yahan hai. Agar aap ko koi recommendation chahiye ya khane mein koi khaas pasand hai to main khushi se madad karunga. Kisi bhi dish par tap kar ke cart mein add karein, phir cart yahan bhej dein 👇'), {
-    top: '<div class="cat-msg"><img src="img/cover.jpg" alt=""><div><b>Golden Bowl catalog</b><span>' + ITEMS.length + ' dishes · Pan Asian and Coco Rush</span></div></div>',
-    buttons: [{ label: 'View catalog', act: 'catalog', icon: 'i-list' }]
+  MENU_PDFS.forEach(function(m){
+    bot('', { wait: 450, say: '📄 ' + m.name, top: '<a class="doc" href="' + m.file + '" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>' + m.name + '</b><span>' + m.info + '</span></span></a>' });
   });
+  return bot(t('Thank you for your interest in Golden Bowl! 😊 Here are our menus: our main menu, our signature dishes and our Coco Rush desserts.\nJust type what you would like, for example *2 Chicken Corn Soup Full*, and I will prepare your order. If you would like a recommendation or have any dietary preference, I will be happy to help.',
+    'Golden Bowl mein dilchaspi ka shukriya! 😊 Yeh hamare menus hain: main menu, signature dishes aur Coco Rush desserts.\nBas likh dein kya pasand karenge, jaise *2 Chicken Corn Soup Full*, aur main aap ka order tayyar kar dunga. Agar koi recommendation chahiye ya khane mein koi khaas pasand hai to main khushi se madad karunga.'));
+}
+function addMoreMsg(){
+  return bot(t('Of course 😊 What else would you like? Just type it here.', 'Zaroor 😊 Aur kya pasand karenge? Bas yahan likh dein.'));
 }
 function bestSellers(){
   return bot(t('⭐ Our guests love these the most:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nJust tell me what you would like, for example *2 Special Chowmein*.',
@@ -636,12 +598,12 @@ function busyMsg(){
     'Maazrat 🙏 Is waqt hamara kitchen bohat busy hai aur thori dair ke liye naye WhatsApp orders nahi le raha. Aap *' + at + '* ke baad dobara order kar sakte hain. Menu dekhna ho ya koi sawal ho to zaroor poochein.'));
 }
 function showReceipt(){
-  return bot(receipt(S.order) + '\n' + t('Anything else, or shall we check out?', 'Kuch aur add karna hai ya checkout karein?'), { buttons: MORE_BTNS });
+  return bot(receipt(S.order) + '\n' + t('Shall I confirm this order, or would you like to add anything else?', 'Kya yeh order confirm kar dun, ya kuch aur add karna hai?'), { buttons: MORE_BTNS });
 }
 function checkout(){
   if (!S.order.length) return bot(t('Your cart is empty 😊 What would you like to order?', 'Aap ka cart abhi khali hai 😊 Kya order karna chahenge?'), { buttons: [{ label: '🍽️ Order Food' }] });
   if (S.busy) return busyMsg();
-  return bot(t('📝 Almost done! Tap below to add your details.', '📝 Bas aakhri step! Neeche tap kar ke apni details add karein.'), { buttons: [{ label: 'Checkout', act: 'flow', icon: 'i-doc' }] });
+  return bot(t('📝 Almost done! Please tap below to add your first name, last name, delivery or takeaway, and your address.', '📝 Bas aakhri step! Neeche tap kar ke apna pehla naam, aakhri naam, delivery ya takeaway, aur address add karein.'), { buttons: [{ label: 'Add details', act: 'flow', icon: 'i-doc' }] });
 }
 function askNext(){ // asks about the first dish that still needs a size or a choice
   var p = S.pend;
@@ -814,9 +776,9 @@ function understand(text){
     'Bachon ke liye chhote portions mil jate hain 👶 Soups Small aur Full mein hain, baqi dishes ke liye notes mein *bachon ke liye chhota portion* likh dein.'));
   if (has(/panda/)) return bot(t('We are on Foodpanda too, but Foodpanda prices are different. WhatsApp orders use our own restaurant prices 😊', 'Hum Foodpanda par bhi hain, lekin wahan prices mukhtalif hain. WhatsApp orders par hamari restaurant prices lagti hain 😊'));
   if (has(/\bcheckout\b|check out|place order|confirm order|\bthat s all\b|\bthats all\b|\bbas\b|\bdone\b/)) return checkout();
-  if (has(/add more|aur add|more items/)) return catalogMsg();
+  if (has(/add more|aur add|more items/)) return addMoreMsg();
   if (has(/\bbest|popular|recommend|famous|suggest|must try|acha kya|kya acha/)) return bestSellers();
-  if (has(/\bmenu\b|catalog|\border\b|khana|\bfood\b|dishes|kya (hai|milta)|what do you have/)) return catalogMsg();
+  if (has(/\bmenu\b|catalog|\border\b|khana|\bfood\b|dishes|kya (hai|milta)|what do you have/)) return menuMsg();
   if (has(/thank|thanks|\bthx\b|shukriya|shukria|jazak/)) return bot(t('You are most welcome! 😊 Enjoy your meal.', 'Aap ka bohat shukriya! 😊 Khana enjoy karein.'));
   if (has(/salam|slam|\baoa\b/)) return welcome(true);
   if (has(/^(hi+|hello+|hey+|hlo|helo|yo|good (morning|afternoon|evening)|hi there)\b/)) return welcome(false);
@@ -890,11 +852,11 @@ function handle(text){
   if (S.human) return; // staff are chatting from the staff website, the AI stays quiet
   if (RUDE.test(norm(text)) || RUDE_UR.test(text)) return warn(text);
   var b = text.replace(/^[^\w]+/u, '').toLowerCase();
-  if (b === 'order food') { if (S.busy) return busyMsg(); return catalogMsg(); }
+  if (b === 'order food') return menuMsg();
   if (b === 'best sellers') return bestSellers();
   if (b === 'hours & address') return hours();
-  if (b === 'add more') return catalogMsg();
-  if (b === 'checkout') return checkout();
+  if (b === 'add more') return addMoreMsg();
+  if (b === 'checkout' || b === 'confirm order') return checkout();
   return understand(text);
 }
 $('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) sendUser(v); else media('voice'); });
@@ -925,109 +887,31 @@ function syncSend(){ $('sendIcon').innerHTML = '<use href="#' + ($('input').valu
 $('input').addEventListener('input', syncSend);
 msgs.addEventListener('click', function(e){
   var b = e.target.closest('.btns button'); if (!b) return;
-  if (b.dataset.act === 'catalog') return open('catalogView');
   if (b.dataset.act === 'flow') return openFlow();
   sendUser(b.dataset.say);
 });
 
 /* ── views ── */
 var stack = [];
-function open(id){ var v = $(id); v.classList.add('open'); stack.push(id); closeMenu(); if (id === 'catalogView') renderCatalog(''); }
+function open(id){ var v = $(id); v.classList.add('open'); stack.push(id); closeMenu(); }
 function back(){ var id = stack.pop(); if (id) $(id).classList.remove('open'); }
 function closeAll(){ while (stack.length) back(); }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener('click', back); });
 document.addEventListener('click', function(e){
-  if (e.target.closest('[data-cart]')){ renderCart(); open('cartView'); return; }
-  var p = e.target.closest('[data-item]'); if (p){ renderProduct(+p.dataset.item); open('productView'); return; }
-  var c = e.target.closest('[data-coll]'); if (c){ renderColl(c.dataset.coll); open('collView'); return; }
   var ch = e.target.closest('[data-sample]'); if (ch){ closeTips(); closeAll(); sendUser(ch.dataset.sample); return; }
   if (!e.target.closest('#menu') && !e.target.closest('#moreBtn')) closeMenu();
 });
 
-function byCat(cat){ // dishes with photos first, then menu order; Popular = every dish with a photo plus the best sellers
-  return ITEMS.filter(function(it){ return cat === POPULAR ? (it.photo || it.best) : it.cat === cat; }).sort(function(a, b){ return (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || a.i - b.i; });
-}
-function card(it){ return '<button class="card" type="button" data-item="' + it.i + '">' + thumb(it) + '<b>' + esc(it.name) + '</b><span>' + fromPrice(it) + '</span></button>'; }
-function lrow(it){ return '<button class="lrow" type="button" data-item="' + it.i + '">' + thumb(it) + '<span class="x"><b>' + esc(it.name) + '</b><span>' + fromPrice(it) + '</span></span></button>'; }
-function renderCatalog(q){
-  $('catCount').textContent = 'Catalog · ' + ITEMS.length + ' items';
-  if (q){
-    var w = toks(q), hits = ITEMS.filter(function(it){ return w.every(function(x){ return it.t.some(function(t){ return same(t, x) || t.indexOf(x) === 0; }); }); });
-    $('catalogBody').innerHTML = hits.length ? hits.map(lrow).join('') : '<div class="empty">No dishes match “' + esc(q) + '”</div>';
-  } else {
-    $('catalogBody').innerHTML = '<div class="biz"><span class="av"><svg viewBox="0 0 230.48 116.24"><use href="#gb"/></svg></span><div><b>Golden Bowl</b><span>Modern Asian Cuisine · Coco Rush</span></div></div>' +
-      CATS.map(function(c){
-        var list = byCat(c);
-        return '<div class="coll"><div class="coll-h"><b>' + esc(c) + '</b><button type="button" data-coll="' + esc(c) + '">See all (' + list.length + ')</button></div><div class="cards">' + list.slice(0, 10).map(card).join('') + '</div></div>';
-      }).join('');
-  }
-  syncCart();
-}
-function renderColl(c){ var list = byCat(c); $('collTitle').textContent = c; $('collCount').textContent = list.length + ' items'; $('collBody').innerHTML = list.map(lrow).join(''); }
-var P = { i: 0, o: '', q: 1 };
-function renderProduct(i){
-  var it = ITEMS[i]; P = { i: i, o: it.options.length ? it.options[0].name : '', q: 1 };
-  var desc = it.desc ? it.desc.replace(/^\w/, function(c){ return c.toUpperCase(); }) + '.' : '';
-  if (it.cat === 'Platters') desc = (desc ? desc + ' ' : '') + 'Single person serving with Egg Fried Rice, Vegetable Fried Rice or Vegetable.';
-  $('productBody').innerHTML = (it.photo ? '<img class="pimg th" src="img/' + it.photo + '.jpg" alt="">' : '<div class="pimg th tile"><svg viewBox="0 0 230.48 116.24" style="width:46%"><use href="#gb"/></svg></div>') +
-    '<div class="pbody"><h3>' + esc(it.name) + (it.best ? ' ⭐' : '') + '</h3><div class="price" id="pPrice"></div>' + (desc ? '<p>' + esc(desc) + '</p>' : '') +
-    '<p style="margin-top:6px">' + esc(it.cat) + (it.section && it.section !== it.cat ? ' · ' + esc(it.section) : '') + '</p>' +
-    (it.options.length ? '<div class="opts">' + it.options.map(function(o, k){ return '<label class="opt"><input type="radio" name="popt" value="' + esc(o.name) + '"' + (k ? '' : ' checked') + '><span>' + esc(o.name) + '</span>' + money(o.price) + '</label>'; }).join('') + '</div>' : '') +
-    '<div class="addrow"><span class="qty"><button type="button" id="pMinus" aria-label="Less"><svg class="i"><use href="#i-minus"/></svg></button><b id="pQty">1</b><button type="button" id="pPlus" aria-label="More"><svg class="i"><use href="#i-plus"/></svg></button></span>' +
-    '<button class="big" type="button" id="pAdd">Add to cart</button></div><button class="ghost" type="button" data-cart>View cart</button></div>';
-  var upd = function(){ $('pQty').textContent = P.q; $('pPrice').textContent = money(unitPrice(it, P.o) * P.q); };
-  $('productBody').querySelectorAll('input[name="popt"]').forEach(function(r){ r.addEventListener('change', function(){ P.o = r.value; upd(); }); });
-  $('pMinus').onclick = function(){ P.q = Math.max(1, P.q - 1); upd(); };
-  $('pPlus').onclick = function(){ P.q = Math.min(20, P.q + 1); upd(); };
-  $('pAdd').onclick = function(){ addTo(S.basket, P.i, P.o, P.q); syncCart(); toast('Added to cart'); back(); };
-  upd(); $('productBody').scrollTop = 0;
-}
-function syncCart(){
-  var n = count(S.basket);
-  document.querySelectorAll('[data-badge]').forEach(function(b){ b.textContent = n; b.classList.toggle('on', n > 0); });
-  document.querySelectorAll('[data-cartbar]').forEach(function(b){ b.classList.toggle('on', n > 0); b.querySelector('button').textContent = 'View cart · ' + n + (n === 1 ? ' item' : ' items') + ' · ' + money(sum(S.basket)); });
-}
-function renderCart(){
-  var b = S.basket;
-  $('cartSub').textContent = b.length ? count(b) + ' items' : '';
-  $('cartBody').innerHTML = b.length ? b.map(function(l, k){
-    return '<div class="citem">' + thumb(ITEMS[l.i]) + '<div class="x"><b>' + esc(ITEMS[l.i].name) + '</b><span>' + (l.o ? esc(l.o) + ' · ' : '') + money(unitPrice(ITEMS[l.i], l.o)) + '</span></div>' +
-      '<span class="qty"><button type="button" data-cq="' + k + '" data-d="-1" aria-label="Less"><svg class="i"><use href="#i-minus"/></svg></button><b>' + l.q + '</b><button type="button" data-cq="' + k + '" data-d="1" aria-label="More"><svg class="i"><use href="#i-plus"/></svg></button></span></div>';
-  }).join('') + '<div class="ctotal"><span>Estimated total</span><b>' + money(sum(b)) + '</b></div>' : '<div class="empty">Your cart is empty.<br>Add dishes from the catalog.</div>';
-  $('placeBtn').disabled = !b.length;
-}
-$('cartBody').addEventListener('click', function(e){
-  var q = e.target.closest('[data-cq]'); if (!q) return;
-  var l = S.basket[+q.dataset.cq]; l.q += +q.dataset.d; if (l.q <= 0) S.basket.splice(+q.dataset.cq, 1);
-  renderCart(); syncCart();
-});
-$('placeBtn').addEventListener('click', function(){
-  var b = S.basket; if (!b.length) return;
-  var first = ITEMS[(b.filter(function(l){ return ITEMS[l.i].photo; })[0] || b[0]).i];
-  closeAll();
-  row('out', '<div class="order">' + thumb(first) + '<div><b>🛒 ' + count(b) + (count(b) === 1 ? ' item' : ' items') + '</b><span>' + money(sum(b)) + ' (estimated total)</span></div></div>');
-  b.forEach(function(l){ addTo(S.order, l.i, l.o, l.q); });
-  mirror('say', '🛒 ' + b.map(function(l){ return l.q + 'x ' + ITEMS[l.i].name + (l.o ? ' (' + l.o + ')' : ''); }).join(', '));
-  S.basket = []; syncCart();
-  if (S.muted || S.human) return;
-  if (S.busy) return busyMsg();
-  showReceipt();
-});
-$('searchBtn').addEventListener('click', function(){ var s = $('searchBox'); s.classList.toggle('on'); if (s.classList.contains('on')) $('searchInput').focus(); else { $('searchInput').value = ''; renderCatalog(''); } });
-$('searchInput').addEventListener('input', function(){ renderCatalog($('searchInput').value.trim()); });
-
 /* business profile */
 $('whoBtn').addEventListener('click', function(){ renderProfile(); open('profileView'); });
 function renderProfile(){
-  var withPhoto = ITEMS.filter(function(it){ return it.photo; }).slice(0, 4);
   $('profileBody').innerHTML = '<div class="prof"><span class="av"><svg viewBox="0 0 230.48 116.24"><use href="#gb"/></svg></span><h3>Golden Bowl</h3><span>Business account</span><span>Asian restaurant</span>' +
     '<div class="pact"><div><svg class="i"><use href="#i-call"/></svg>Audio</div><div><svg class="i"><use href="#i-video"/></svg>Video</div><div><svg class="i"><use href="#i-search"/></svg>Search</div></div></div>' +
-    '<div class="pcat"><div class="coll-h"><b>Catalog</b><button type="button" id="profCat">See all ›</button></div><div class="thumbs">' + withPhoto.map(function(it){ return '<span data-item="' + it.i + '">' + thumb(it) + '</span>'; }).join('') + '</div></div>' +
+    '<div class="pcat"><div class="coll-h"><b>Menus</b></div>' + MENU_PDFS.map(function(m){ return '<a class="doc" href="' + m.file + '" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>' + m.name + '</b><span>' + m.info + '</span></span></a>'; }).join('') + '</div>' +
     '<div class="pinfo"><div><svg viewBox="0 0 24 24"><use href="#i-info"/></svg><span>Modern Asian Cuisine and Coco Rush continental. Order on WhatsApp for delivery or takeaway.</span></div>' +
     '<div><svg viewBox="0 0 24 24"><use href="#i-pin"/></svg><span>' + ADDRESS + '</span></div>' +
     '<div><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg><span>Open every day<br><span style="color:var(--muted)">11:00 AM to 12:00 AM</span></span></div>' +
     '<div><svg viewBox="0 0 24 24"><use href="#i-store"/></svg><span>Asian restaurant · Faisalabad</span></div></div>';
-  $('profCat').onclick = function(){ open('catalogView'); };
 }
 
 /* checkout flow */
@@ -1035,7 +919,7 @@ function openFlow(){
   if (!S.order.length) return checkout();
   if (S.busy) return busyMsg();
   $('fErr').textContent = '';
-  if (S.last && S.last.name && !$('fName').value) $('fName').value = S.last.name;
+  if (S.last && S.last.name && !$('fFirst').value){ $('fFirst').value = S.last.name.split(' ')[0]; $('fLast').value = S.last.name.split(' ').slice(1).join(' '); }
   syncFlow(); $('dim').classList.add('on'); $('flow').classList.add('on');
 }
 function closeFlow(){ $('dim').classList.remove('on'); $('flow').classList.remove('on'); }
@@ -1046,9 +930,10 @@ $('flowClose').addEventListener('click', closeFlow);
 $('dim').addEventListener('click', function(){ closeFlow(); closeTips(); });
 $('flowForm').addEventListener('submit', function(e){
   e.preventDefault();
-  var f = { type: otype(), name: $('fName').value.trim(), phone: $('fPhone').value.trim(), addr: $('fAddr').value.trim(), notes: $('fNotes').value.trim() };
-  if (!f.name) return void ($('fErr').textContent = 'Please add your name.');
-  if (!/\d{10,}/.test(f.phone.replace(/\D/g, ''))) return void ($('fErr').textContent = 'Please add a valid phone number.');
+  var first = $('fFirst').value.trim(), last = $('fLast').value.trim();
+  var f = { type: otype(), name: (first + ' ' + last).trim(), addr: $('fAddr').value.trim(), notes: $('fNotes').value.trim() };
+  if (!first) return void ($('fErr').textContent = 'Please add your first name.');
+  if (!last) return void ($('fErr').textContent = 'Please add your last name.');
   if (f.type === 'Delivery' && f.addr.length < 6) return void ($('fErr').textContent = 'Please add your delivery address.');
   closeFlow();
   row('out', '<div class="flowres"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Checkout details sent</b><br><span style="color:var(--muted)">' + esc(f.type) + ' · ' + esc(f.name) + (f.notes ? ' · ' + esc(f.notes) : '') + '</span></div></div>');
@@ -1073,14 +958,14 @@ function setBusy(on){
   $('busyMenu').textContent = 'Kitchen busy mode: ' + (on ? 'on' : 'off');
   toast(on ? 'Kitchen busy mode on: new orders paused' : 'Kitchen busy mode off');
 }
-function reset(){ S.seq++; var busy = S.busy; S = fresh(); S.busy = busy; S.seq = Date.now(); queue = Promise.resolve(); closeAll(); closeFlow(); closeTips(); intro(); syncCart(); $('fName').value = ''; $('fAddr').value = ''; $('fNotes').value = ''; $('sub').textContent = 'Business account'; $('sub').className = ''; }
+function reset(){ S.seq++; var busy = S.busy; S = fresh(); S.busy = busy; S.seq = Date.now(); queue = Promise.resolve(); closeAll(); closeFlow(); closeTips(); intro(); $('fFirst').value = ''; $('fLast').value = ''; $('fAddr').value = ''; $('fNotes').value = ''; $('sub').textContent = 'Business account'; $('sub').className = ''; }
 $('busyBtn').addEventListener('click', function(){ setBusy(!S.busy); });
 $('resetBtn').addEventListener('click', reset);
 var chipHtml = SAMPLES.map(function(s){ return '<button class="chip" type="button" data-sample="' + esc(s) + '">' + esc(s) + '</button>'; }).join('');
 $('sideChips').innerHTML = chipHtml; $('tipChips').innerHTML = chipHtml;
 function clock(){ $('sbTime').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); }
 clock(); setInterval(clock, 30000);
-intro(); syncCart(); syncSend();
+intro(); syncSend();
 if (API.url) api({ action: 'status' }); else $('linkTxt').textContent = '⚪ Not linked to a kitchen screen';
 window.__demo = { S: function(){ return S; }, ITEMS: ITEMS, parseOrder: parseOrder, phone: function(){ return S.phone; } };
 })();
