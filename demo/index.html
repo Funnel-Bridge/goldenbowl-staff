@@ -407,9 +407,14 @@ function poll(){
       if (m.sender === 'ai' && S.waiting) S.waiting--;
       show(m);
     });
-    if (S.waiting && Date.now() - S.waitSince > 60000){
+    // Make can queue a message for a while at busy times; it is still answered, so never ask to send it again
+    if (S.waiting && Date.now() - S.waitSince > 20000 && !S.slowNoted){
+      S.slowNoted = true;
+      note('⏳ The assistant is busy right now. Your message is in the queue and will be answered shortly, no need to send it again.');
+    }
+    if (S.waiting && Date.now() - S.waitSince > 300000){
       S.waiting = 0;
-      note('The assistant is taking longer than usual. Please send your message again.');
+      note('The assistant did not answer this time. Please try again in a moment.');
     }
     typing(S.waiting > 0);
   });
@@ -427,7 +432,7 @@ function send(text, html){
     if (seq !== S.seq) return;
     if (!r || !r.ok) return note(r && r.error === 'TOO_MANY' ? 'Too many messages in a short time. Please wait a little and try again.' : 'The message could not be sent. Please check the internet connection and try again.');
     state(r);
-    if (r.ai){ S.waiting++; S.waitSince = Date.now(); typing(true); setTimeout(poll, 1500); }
+    if (r.ai){ if (!S.waiting){ S.waitSince = Date.now(); S.slowNoted = false; } S.waiting++; typing(true); setTimeout(poll, 1500); }
   });
 }
 $('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) send(v); else media('voice'); });
