@@ -126,60 +126,8 @@ span.av,.who span.av,.intro span.av,.prof span.av,.biz span.av{display:grid;plac
 .composer .fb{background:none;border:0;width:36px;height:36px;display:grid;place-items:center;color:var(--icon);padding:0}
 .send{width:46px;height:46px;border-radius:50%;border:0;background:var(--btn);color:#fff;display:grid;place-items:center;flex:none}
 
-/* catalog */
-.scroll{flex:1;min-height:0;overflow-y:auto;background:#fff}
-.biz{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:8px solid var(--panel)}
-.biz b{display:block;font-size:16px}
-.biz span{display:block;font-size:13px;color:var(--muted)}
-.search{display:none;padding:8px 12px;border-bottom:1px solid var(--line)}
-.search.on{display:block}
-.search input{width:100%;border:0;background:var(--panel);border-radius:20px;padding:10px 14px;font:inherit;font-size:15px;outline:0}
-.coll{padding:14px 0 6px;border-bottom:8px solid var(--panel)}
 .coll-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px 10px}
 .coll-h b{font-size:15.5px;font-weight:600}
-.coll-h button{background:none;border:0;color:var(--teal);font-size:14px;font-weight:500;padding:4px}
-.cards{display:flex;gap:10px;overflow-x:auto;padding:0 16px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.cards::-webkit-scrollbar{display:none}
-.card{flex:none;width:128px;scroll-snap-align:start;background:none;border:0;padding:0;text-align:left}
-.card .th{width:128px;height:128px;border-radius:8px}
-.card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:500;line-height:17px;margin-top:6px;min-height:34px}
-.card span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
-.th{object-fit:cover;display:block;background:#1a1612}
-.tile{display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#2f2820,#120f0c 75%)}
-.tile svg{width:58%;height:auto;aspect-ratio:2/1;color:var(--gold);opacity:.9}
-.lrow{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 16px;text-align:left}
-.lrow .th{width:60px;height:60px;border-radius:6px;flex:none}
-.lrow b{display:block;font-size:15px;font-weight:500}
-.lrow span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
-.lrow .x{flex:1;min-width:0}
-.cartbar{flex:none;padding:10px 14px 14px;background:#fff;border-top:1px solid var(--line);display:none}
-.cartbar.on{display:block}
-.big{width:100%;border:0;border-radius:24px;background:var(--btn);color:#fff;font-size:15.5px;font-weight:600;padding:13px}
-.big:disabled{background:#c5cbd0}
-.ghost{width:100%;border:1.5px solid var(--btn);border-radius:24px;background:#fff;color:var(--teal);font-size:15px;font-weight:600;padding:11px;margin-top:10px}
-.pimg{width:100%;aspect-ratio:1/1;display:block}
-.pbody{padding:16px}
-.pbody h3{margin:0;font-size:20px;font-weight:600;line-height:1.3}
-.pbody .price{font-size:17px;margin-top:6px}
-.pbody p{color:var(--muted);font-size:14px;line-height:1.5;margin:10px 0 0}
-.opts{margin-top:14px;border-top:1px solid var(--line)}
-.opt{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
-.opt input{accent-color:var(--btn);width:19px;height:19px;margin:0}
-.opt span{flex:1}
-.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:22px;overflow:hidden}
-.qty button{width:38px;height:36px;border:0;background:#fff;display:grid;place-items:center;color:var(--teal)}
-.qty button svg{width:20px;height:20px}
-.qty b{min-width:26px;text-align:center;font-size:15px}
-.addrow{display:flex;gap:12px;align-items:center;margin-top:18px}
-.addrow .big{flex:1}
-.citem{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
-.citem .th{width:56px;height:56px;border-radius:6px;flex:none}
-.citem .x{flex:1;min-width:0}
-.citem b{display:block;font-size:15px;font-weight:500}
-.citem span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
-.ctotal{display:flex;justify-content:space-between;padding:16px;font-size:15px}
-.empty{padding:60px 24px;text-align:center;color:var(--muted);font-size:15px}
-
 /* profile */
 .prof{text-align:center;padding:22px 16px 18px;border-bottom:8px solid var(--panel)}
 .prof .av{width:96px;height:96px;margin:0 auto 12px}
@@ -264,16 +212,15 @@ textarea.inp{resize:none;height:76px}
   <aside class="side">
     <svg class="logo" viewBox="0 0 230.48 116.24"><use href="#gb"/></svg>
     <h1>Your WhatsApp ordering assistant</h1>
-    <p>This is how Golden Bowl customers will be greeted, served and confirmed on WhatsApp. Type like a customer, in English or Roman Urdu, or tap a message below.</p>
+    <p>This is the real Golden Bowl AI assistant, the same one that will answer customers on WhatsApp. Type like a customer, in English or Roman Urdu, or tap a message below.</p>
     <h2>Try these</h2>
     <div class="chips" id="sideChips"></div>
     <h2>Demo controls</h2>
     <div class="ctl">
-      <button type="button" id="busyBtn" aria-pressed="false">🔴 Kitchen busy mode: off</button>
       <button type="button" id="resetBtn">↺ Restart chat</button>
     </div>
-    <small id="linkTxt">Connecting to the kitchen screen…</small>
-    <small>Orders placed here show on the Golden Bowl kitchen screen and owner portal as 🧪 demo orders. Nothing is sent to anyone's WhatsApp.</small>
+    <small id="linkTxt">Connecting to the AI assistant…</small>
+    <small>Orders placed here show on the Golden Bowl kitchen screen and owner portal as 🧪 demo orders. To show the busy message, pause new orders on the kitchen screen. Nothing is sent to anyone's WhatsApp.</small>
   </aside>
 
   <div class="phone">
@@ -308,7 +255,6 @@ textarea.inp{resize:none;height:76px}
         <div class="menu" id="menu">
           <button type="button" data-act="profile">Business info</button>
           <button type="button" data-act="tips">Try these messages</button>
-          <button type="button" data-act="busy" id="busyMenu">Kitchen busy mode: off</button>
           <button type="button" data-act="reset">Restart chat</button>
         </div>
       </section>
@@ -356,7 +302,6 @@ textarea.inp{resize:none;height:76px}
 <script>
 (function(){
 'use strict';
-var MENU = {"cats":["Soups","Appetizers & Sushi","Chicken, Beef & Seafood","Thai, Noodles & Rice","Platters","Signature Menu","Coco Rush Starters","Coco Rush Mains & Steaks","Burgers & Sandwiches","Desserts & Drinks"],"items":[{"cat":"Soups","section":"","name":"Chicken Corn Soup","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1690}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Hot & Sour Soup","price":null,"options":[{"name":"Small","price":790},{"name":"Full","price":2090}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Golden Bowl Special Soup","price":null,"options":[{"name":"Small","price":790},{"name":"Full","price":2190}],"desc":"","best":true},{"cat":"Soups","section":"","name":"Szechuan Soup","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1990}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Thai Clear Soup","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1790}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Tom Yum Gai","price":null,"options":[{"name":"Small","price":690},{"name":"Full","price":1790}],"desc":"","best":false},{"cat":"Soups","section":"","name":"Tom Yum Goong","price":null,"options":[{"name":"Small","price":790},{"name":"Full","price":1990}],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Chicken Dumplings Steam","price":990,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Chicken Dumplings Fried","price":990,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Tempura Jumbo Prawns","price":2090,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Fried Finger Chicken","price":1390,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Dynamite Shrimps","price":1890,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Dynamite Chicken","price":1690,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Spicy Honey Wings","price":1390,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Fish Crackers","price":590,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Appetizers","name":"Tempura Chicken","price":1490,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"Crunchy Maki","price":2290,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"California Crispy Maki","price":2290,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"Spicy Maki","price":2290,"options":[],"desc":"","best":false},{"cat":"Appetizers & Sushi","section":"Sushi","name":"Diamond Roll","price":2290,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Manchurian","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Black Pepper","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Cashew Nut","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Kung Pao","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Szechuan Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken Chilli Dry","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Sweet and Sour Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Red Dragon Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Hot Garlic Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Mongolian Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Chicken in Garlic Sauce","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Chicken","name":"Shangai Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Golden Bowl Special Beef","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Beef Chilli Dry","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Mongolian Beef","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Beef","name":"Crispy Honey Beef","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Fish Manchurian","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Juha Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Kung Pao Prawn","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Kung Pao Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Fish Chilli Dry","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Vietnamese Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Tamarind Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Szechuan Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Sweet & Sour Prawn","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Hot Garlic Prawn","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Red Snapper Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Chicken, Beef & Seafood","section":"Seafood","name":"Sweet & Sour Fish","price":2390,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Basil Chicken","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Chicken Oyster","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Bangkok Chicken","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Thai","name":"Thai Green Curry","price":2290,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Golden Bowl Special Chowmein","price":1790,"options":[],"desc":"","best":true},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Dragon Noodles","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Thai Chilli Noodles","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Chicken Chowmein","price":1690,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Vegetable Chowmein","price":1390,"options":[],"desc":"vegetarian","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"Noodles with Prawns","price":1890,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Noodles","name":"American Chopsuey","price":1690,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Golden Bowl Special Rice","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Egg Fried Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Masala Rice","price":1390,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Vegetable Fried Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Chicken Fried Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Garlic Rice","price":1490,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Sticky Rice","price":1590,"options":[],"desc":"","best":false},{"cat":"Thai, Noodles & Rice","section":"Rice","name":"Steamed White Rice","price":1190,"options":[],"desc":"","best":false},{"cat":"Platters","section":"","name":"Chicken Platter","price":1990,"options":[],"desc":"choose one of Chicken Manchurian, Chicken Cashew Nut, Chicken Kung Pao, Szechuan Chicken, Chicken Chilli Dry, Sweet and Sour Chicken, Chicken Black Pepper, Shangai Chicken, Hot Garlic Chicken, Red Dragon Chicken, Mongolian Chicken","best":false},{"cat":"Platters","section":"","name":"Sea Food Platter","price":2190,"options":[],"desc":"choose one of Fish Manchurian, Szechuan Fish, Juha Fish, Kung Pao Fish, Kung Pao Prawn, Fish Chilli Dry, Vietnamese Fish, Tamarind Fish, Sweet & Sour Prawn, Sweet & Sour Fish, Hot Garlic Prawn","best":false},{"cat":"Platters","section":"","name":"Beef Platter","price":2190,"options":[],"desc":"choose one of Golden Bowl Special Beef, Beef Chilli Dry, Mongolian Beef, Crispy Honey Beef","best":false},{"cat":"Platters","section":"","name":"Thai Platter","price":2090,"options":[],"desc":"choose one of Thai Basil Chicken, Thai Chicken Oyster, Thai Bangkok Chicken","best":false},{"cat":"Signature Menu","section":"Soups","name":"Szechuan Style Soup","price":null,"options":[{"name":"Small","price":890},{"name":"Full","price":2390}],"desc":"warming Szechuan style broth with chicken, shrimp, black mushroom and tofu","best":false},{"cat":"Signature Menu","section":"Soups","name":"Seafood Treasure Soup","price":null,"options":[{"name":"Small","price":890},{"name":"Full","price":2390}],"desc":"shrimp, corn and mushroom in a Szechuan style broth","best":false},{"cat":"Signature Menu","section":"Salad","name":"King Prawn Salad","price":1890,"options":[],"desc":"king prawns, iceberg lettuce, broccoli, black fungus mushroom, Thai bird chilli, ginger vinegar dressing","best":false},{"cat":"Signature Menu","section":"Starters","name":"Wasabi Prawns","price":2990,"options":[],"desc":"crispy prawns, mango salsa, creamy wasabi mayo","best":false},{"cat":"Signature Menu","section":"Starters","name":"Rock Shrimps","price":2290,"options":[],"desc":"crispy shrimp balls in kewpie mayo and signature house sauce","best":false},{"cat":"Signature Menu","section":"Starters","name":"Sesame Prawn Toast Bao","price":1990,"options":[],"desc":"prawn in a soft bao bun with a savoury Chinese style dipping sauce","best":false},{"cat":"Signature Menu","section":"Starters","name":"Chicken Siu Mai","price":1290,"options":[],"desc":"minced chicken dumplings with black mushroom and aromatic oil","best":false},{"cat":"Signature Menu","section":"Mains","name":"Szechuan Style Lobster","price":8990,"options":[],"desc":"lobster, yellow capsicum, black mushroom, Thai bird chilli, Szechuan sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Japanese Style Glazed Beef","price":3290,"options":[],"desc":"beef undercut, green onion, Japanese style garlic glaze","best":false},{"cat":"Signature Menu","section":"Mains","name":"Chilli Crab","price":3390,"options":[],"desc":"crab with Thai bird chilli, red curry paste and black mushroom","best":false},{"cat":"Signature Menu","section":"Mains","name":"Apple Salsa Fish","price":2690,"options":[],"desc":"crispy fish with coriander and sweet plum sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Signature Sweet & Sour Fish","price":2690,"options":[],"desc":"crispy fish with coriander and sweet plum sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Crispy Plum Chicken","price":2190,"options":[],"desc":"crispy chicken, red, yellow and green bell peppers, glossy plum sauce","best":false},{"cat":"Signature Menu","section":"Mains","name":"Bangkok Style Chicken","price":2190,"options":[],"desc":"crispy chicken, black mushroom and onion in a spicy glazed sauce","best":false},{"cat":"Signature Menu","section":"Sides","name":"Shangai Beef Noodles","price":2390,"options":[],"desc":"yellow noodles, beef, Chinese cabbage, black mushroom, Shanghai style sauce","best":false},{"cat":"Signature Menu","section":"Sides","name":"Thai Spicy Prawn Rice","price":1590,"options":[],"desc":"rice with shrimp, fresh beans, carrot and green onion in a Thai style spicy sauce","best":false},{"cat":"Coco Rush Starters","section":"","name":"Chicken Strips","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Loaded Fries","price":990,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Tacos","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Mozzarella Sticks","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Dynamite Poppers","price":1290,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Nachos","price":1390,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Chicken Quesadilla","price":1390,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"French Fries","price":790,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Masala Fries","price":790,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Garlic Mayo Fries","price":790,"options":[],"desc":"","best":false},{"cat":"Coco Rush Starters","section":"","name":"Caesar Salad","price":950,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Chicken Parmesan","price":1890,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Fettuccine Alfredo Pasta","price":1890,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Coco Rush Special Pasta","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Chicken Lasagna","price":1990,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Swiss Polo Chicken","price":1890,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Cordon Bleu","price":2190,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Tuscan Stuffed Chicken","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Chicken Wasabi","price":1490,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Mains","name":"Fish & Chips","price":2050,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Mushroom Steak Brown","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Mushroom Steak White","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Moroccan Chicken Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Tarragon Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Jalapeno Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"New York Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Special Beef Steak","price":2990,"options":[],"desc":"","best":false},{"cat":"Coco Rush Mains & Steaks","section":"Steaks","name":"Mexican Steak","price":2090,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Grilled Chicken Sandwich","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Coco Rush Special Sandwich","price":1590,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Lava Cheese Burger","price":1750,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Roast Cheese Panini","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Milano Panini","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Fajita Wrap","price":1290,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Tangy BBQ Chicken Burger","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Coco Club Sandwich","price":1550,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Butter Milk Burger","price":1490,"options":[],"desc":"","best":false},{"cat":"Burgers & Sandwiches","section":"","name":"Multi Grain Sandwich","price":1690,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Vanilla Pâte à Choux","price":490,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Chocolate Pâte à Choux","price":490,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Chocolate Pistachio Croissant","price":790,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Tiramisu Cake (slice)","price":790,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Chocolate Mousse Cake (slice)","price":790,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"Walnut Cheese Cake (slice)","price":690,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"San Sebastian Cheesecake (slice)","price":850,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Desserts","name":"New York Cheesecake (slice)","price":850,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Drinks","name":"Soft Drink (250ml)","price":190,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Drinks","name":"Fresh Lime","price":290,"options":[],"desc":"","best":false},{"cat":"Desserts & Drinks","section":"Drinks","name":"Mineral Water","price":null,"options":[{"name":"Small","price":90},{"name":"Large","price":190}],"desc":"","best":false}]};
 var API = {"url": "https://vfkogzspocwpgsyhyayv.supabase.co", "key": "sb_publishable_OYIyxRX_BxJyrKStyaVsXQ_J018r7el"};
 var PHOTOS = {
   'Golden Bowl Special Chowmein': 'special-chowmein', 'Beef Chilli Dry': 'beef-chilli-dry', 'Sweet and Sour Chicken': 'sweet-sour-chicken',
@@ -365,35 +310,26 @@ var PHOTOS = {
   'Mushroom Steak White': 'mushroom-steak-white', 'Moroccan Chicken Steak': 'moroccan-steak'
 };
 var ADDRESS = 'Green Mall East, W Canal Road, Saeed Colony, Faisalabad';
-var MAPS = 'https://maps.app.goo.gl/GnTSgpBCSkkB62FA7';
 // the restaurant's own menus, sent as PDFs like on WhatsApp
 var MENU_PDFS = [
   { file: 'menus/golden-bowl-menu.pdf', name: 'Golden Bowl Menu.pdf', info: '11 pages · PDF · 1.1 MB' },
   { file: 'menus/golden-bowl-signature-menu.pdf', name: 'Golden Bowl Signature Menu.pdf', info: '6 pages · PDF · 494 KB' },
   { file: 'menus/coco-rush-desserts.pdf', name: 'Coco Rush Desserts.pdf', info: '1 page · PDF · 1.7 MB' }
 ];
-var MIN_DELIVERY = 2500;
-var SAMPLES = ['Assalam o Alaikum', 'Menu dikha dein', '2 special chowmein and 1 corn soup full', 'Do you have dynamite shrimps?',
-  'Timing kya hai?', 'Do you deliver to Madina Town?', 'Birthday party for 20 people on Saturday', 'Where is my order?', 'I want a pizza'];
+var SAMPLES = ['Assalam o Alaikum', 'Menu dikha dein', 'What do you recommend?', 'What other chowmein do you have?', '2 special chowmein and 1 corn soup full',
+  'Timing kya hai?', 'Do you deliver to Madina Town?', 'Birthday decor for 12 people on Saturday at 7 pm', 'Where is my order?', 'I want a pizza'];
 
 var $ = function(id){ return document.getElementById(id); };
-var ITEMS = MENU.items.map(function(it, i){ it.i = i; it.photo = PHOTOS[it.name] || ''; return it; });
 
 /* ── helpers ── */
-function money(n){ return 'Rs ' + Number(n).toLocaleString('en-US'); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function fmt(s){ // WhatsApp formatting: *bold*, _italic_, new lines
   return esc(s).replace(/https?:\/\/[^\s<]+/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g, '$1<i>$2</i>').replace(/\n/g, '<br>');
 }
 function now(){ return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(); }
-function unitPrice(it, opt){ if (opt){ var o = it.options.filter(function(x){ return x.name === opt; })[0]; return o ? o.price : 0; } return it.price || 0; }
-function priceText(it){ return it.options.length ? it.options.map(function(o){ return o.name + ' ' + money(o.price); }).join(', ') : money(it.price); }
-function fromPrice(it){ return it.options.length ? 'From ' + money(Math.min.apply(null, it.options.map(function(o){ return o.price; }))) : money(it.price); }
-function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function toast(t, ms){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, ms || 1600); }
-function typing(on){ $('sub').textContent = on ? 'typing…' : 'Business account'; $('sub').className = on ? 'typing' : ''; }
 
-/* ── kitchen link: demo orders go to the real kitchen screen; if it cannot be reached the order is not sent and the cart is kept ── */
+/* ── the real AI: every message goes to the Golden Bowl AI in Make, exactly like a WhatsApp message ── */
 function api(p){
   if (!API.url) return Promise.resolve(null);
   var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
@@ -403,53 +339,21 @@ function api(p){
     .catch(function(){ return null; })
     .then(function(x){ clearTimeout(timer); setLink(!!x); return x; });
 }
-// every message on this phone also shows in the staff website chat, like a real WhatsApp conversation
-function mirror(action, message){
-  if (API.url) api({ action: action, message: String(message).slice(0, 1000), name: S.last ? S.last.name : '' }).then(function(r){ if (r && action === 'say') staffState(r); });
-}
-function staffState(r){
-  if (typeof r.human === 'boolean') S.human = r.human;
-  if (S.muted && r.warnings === 0 && S.warns >= 3){ S.muted = false; S.warns = 0; } // staff tapped Turn AI back on
-}
-// what staff type on the staff website arrives here within a few seconds
-var inboxBusy = false;
-setInterval(function(){
-  if (!API.url || inboxBusy) return;
-  var seq = S.seq; inboxBusy = true;
-  api({ action: 'inbox', after: S.inboxAfter }).then(function(r){
-    inboxBusy = false;
-    if (!r || !r.ok || seq !== S.seq) return;
-    staffState(r);
-    (r.messages || []).forEach(function(m){ S.inboxAfter = Math.max(S.inboxAfter, m.id); bot(m.body, { quiet: true, wait: 500 }); });
-  });
-}, 3000);
 function setLink(on){
-  $('linkTxt').textContent = on ? '🟢 Connected to the kitchen screen' : '🟠 Kitchen screen not reachable, orders cannot be sent right now';
+  $('linkTxt').textContent = on ? '🟢 Connected to the Golden Bowl AI and the kitchen screen' : '🟠 The AI assistant cannot be reached right now, check the internet connection';
 }
 
-/* ── state ── */
 var S;
-function fresh(){ return { lang: 'en', order: [], last: null, pend: null, busy: S ? S.busy : false, lastSide: '', seq: 0,
-  phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), warns: 0, muted: false, human: false, inboxAfter: 0, turn: 0, offer: null }; }
+function fresh(){ return { phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), lastSide: '', seq: 0,
+  inboxAfter: 0, waiting: 0, waitSince: 0, human: false, muted: false, lastFlow: null }; }
 S = fresh();
-function lineKey(l){ return l.i + '|' + (l.o || ''); }
-function addTo(list, i, o, q){
-  var hit = list.filter(function(l){ return l.i === i && (l.o || '') === (o || ''); })[0];
-  if (hit) hit.q += q; else list.push({ i: i, o: o || '', q: q });
-}
-function lineName(l){ return ITEMS[l.i].name + (l.o ? ' (' + l.o + ')' : ''); }
-function lineTotal(l){ return l.q * unitPrice(ITEMS[l.i], l.o); }
-function sum(list){ return list.reduce(function(a, l){ return a + lineTotal(l); }, 0); }
-function receipt(list){
-  return '🧾 *Your order*\n' + list.map(function(l){ return l.q + 'x ' + lineName(l) + '  ' + money(lineTotal(l)); }).join('\n') + '\n*Subtotal: ' + money(sum(list)) + '*';
-}
 
 /* ── chat rendering ── */
 var msgs = $('msgs');
 function scrollDown(){ msgs.scrollTop = msgs.scrollHeight; }
 function intro(){
   msgs.innerHTML = '<div class="intro"><span class="av"><svg viewBox="0 0 230.48 116.24"><use href="#gb"/></svg></span><b>Golden Bowl</b><span>Business account</span><span>Asian restaurant · Faisalabad</span></div>' +
-    '<div class="day"><span>Today</span></div><div class="note">🧪 Demo chat. Orders go to the Golden Bowl kitchen screen as demo orders. Nothing is sent to anyone\'s WhatsApp.</div>';
+    '<div class="day"><span>Today</span></div><div class="note">🧪 Demo chat with the real AI assistant. Orders go to the Golden Bowl kitchen screen as demo orders. Nothing is sent to anyone\'s WhatsApp.</div>';
   S.lastSide = '';
 }
 function row(side, inner, extra){
@@ -459,481 +363,81 @@ function row(side, inner, extra){
   r.innerHTML = '<div class="bubble">' + inner + '<span class="meta">' + now() + (side === 'out' ? '<svg class="tick" viewBox="0 0 24 24"><use href="#i-ticks"/></svg>' : '') + '</span></div>' + (extra || '');
   msgs.appendChild(r); scrollDown(); return r;
 }
+function note(text){ var d = document.createElement('div'); d.className = 'note'; d.textContent = text; msgs.appendChild(d); S.lastSide = ''; scrollDown(); }
 function buttons(list){
   if (!list || !list.length) return '';
   return '<div class="btns">' + list.map(function(b){
     return '<button type="button" data-say="' + esc(b.say || b.label) + '"' + (b.act ? ' data-act="' + b.act + '"' : '') + '><svg viewBox="0 0 24 24"><use href="#' + (b.icon || 'i-reply') + '"/></svg>' + esc(b.label) + '</button>';
   }).join('') + '</div>';
 }
+function docHtml(m){ return '<a class="doc" href="' + m.file + '" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>' + m.name + '</b><span>' + m.info + '</span></span></a>'; }
 var MENU_BTNS = [{ label: '🍽️ Order Food' }, { label: '⭐ Best Sellers' }, { label: '📍 Hours & Address' }];
 var MORE_BTNS = [{ label: '✅ Confirm order' }, { label: '➕ Add more' }];
+// the AI's markers arrive as the same short notes the staff chat shows; here they become what WhatsApp shows
+var NOTES = { '(sent the main menu buttons)': 'menu', '(sent Confirm order / Add more buttons)': 'more', '(sent the 3 menu PDFs)': 'docs',
+              '(sent the checkout screen)': 'flow', '(sent the menu list)': '', '(sent the catalog)': '' };
+function show(m){ // one message from the AI, the staff or the kitchen
+  var body = String(m.body || ''), parts = {};
+  Object.keys(NOTES).forEach(function(n){ if (body.indexOf(n) >= 0){ body = body.split(n).join(''); if (NOTES[n]) parts[NOTES[n]] = true; } });
+  body = body.trim();
+  var btns = parts.menu ? MENU_BTNS : parts.more ? MORE_BTNS : null;
+  if (body) row('in', fmt(body), buttons(btns));
+  else if (btns) row('in', parts.menu ? 'What would you like to do? 👇' : 'Anything else? 🛒', buttons(btns));
+  if (parts.docs) MENU_PDFS.forEach(function(d){ row('in', docHtml(d)); });
+  if (parts.flow) row('in', '<b>✅ Confirm your order</b><br>Last step: add your details and confirm your order.', buttons([{ label: '📝 Add details', act: 'flow', icon: 'i-doc' }]));
+}
+function typing(on){ $('sub').textContent = on ? 'typing…' : 'Business account'; $('sub').className = on ? 'typing' : ''; }
+function state(r){
+  if (typeof r.human === 'boolean') S.human = r.human;
+  if (r.muted && !S.muted) toast('🔇 The AI stopped replying after 3 warnings. Tap Restart chat to start over.', 4000);
+  if (typeof r.muted === 'boolean') S.muted = r.muted;
+}
 
-/* bot replies queue one after another with a typing pause, like a real chat */
-var queue = Promise.resolve();
-function report(e){ console.error('demo:', e); } // a failed step must never block the replies after it
-function bot(text, opts){
-  opts = opts || {};
-  var seq = S.seq;
-  queue = queue.catch(report).then(function(){
-    if (seq !== S.seq) return;
-    document.querySelectorAll('.tick').forEach(function(t){ t.classList.add('read'); });
-    $('sub').textContent = 'typing…'; $('sub').className = 'typing';
-    return sleep(opts.wait || Math.min(1600, 650 + text.length * 6)).then(function(){
-      if (seq !== S.seq) return;
-      $('sub').textContent = 'Business account'; $('sub').className = '';
-      row('in', (opts.top || '') + fmt(text), buttons(opts.buttons));
-      if (!opts.quiet) mirror('ai', (opts.say || text) + (opts.flag ? '\n[FLAG:' + opts.flag + ']' : ''));
+/* ── replies: AI answers, staff messages and the kitchen's decisions arrive here ── */
+var inboxBusy = false;
+function poll(){
+  if (!API.url || inboxBusy) return;
+  var seq = S.seq; inboxBusy = true;
+  api({ action: 'inbox', after: S.inboxAfter }).then(function(r){
+    inboxBusy = false;
+    if (!r || !r.ok || seq !== S.seq) return;
+    state(r);
+    (r.messages || []).forEach(function(m){
+      S.inboxAfter = Math.max(S.inboxAfter, m.id);
+      if (m.sender === 'ai' && S.waiting) S.waiting--;
+      show(m);
     });
-  });
-  return queue;
-}
-function t(en, ur){ return S.lang === 'ur' ? ur : en; }
-
-/* ── language ── */
-var UR = 'hai hain kya kia ka ki ke ko mujhe muje mjhe chahiye chahye chaiye chahie bhai kitna kitne kitni kab kahan kidhar aap ap apka apke shukriya shukria karna krna karein karen kren karo kro dein dena dedo bhejein bhejo bhej mein nahi nai nhi haan han ji acha achha theek thik khana jaldi aur wala wali wale sakte sakta milega milegi kaise kese kesa kaisa abhi hoga hogi tak dikha dikhao dikhayein batain batayein bataen'.split(' ');
-function detectLang(text){
-  if (/[؀-ۿ]/.test(text)) return 'ur';
-  var w = norm(text).split(' ');
-  return w.some(function(x){ return UR.indexOf(x) >= 0; }) ? 'ur' : null;
-}
-
-/* ── understanding typed orders ── */
-var NUMS = { one: 1, ek: 1, a: 1, an: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, chaar: 4, five: 5, paanch: 5, panch: 5, six: 6, chay: 6, che: 6, seven: 7, saat: 7, eight: 8, aath: 8, nine: 9, nau: 9, ten: 10, das: 10 };
-var GENERIC = 'chicken beef fish prawn special golden bowl spicy hot sweet sour soup rice fried thai crispy style coco rush steak cheese garlic sandwich burger fries chilli dry cake slice drink salad roll noodle chocolate vanilla maki chowmein platter mushroom panini wrap water lime sticks'.split(' ');
-var STOP = 'i want would like please pls plz and with the of to me for order add get give need can could you have do does is it a an some my also more one two please x qty bhi ki ka ke ko de do dein dena chahiye chahye chaiye mujhe muje hamein hume send bhej bhejein kar karo karein karna wala wali wale ga gi'.split(' ');
-function norm(s){
-  return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/&/g, ' and ').replace(/\s+/g, ' ').replace(/sweet and sour/g, 'sweetnsour').replace(/hot and sour/g, 'hotnsour').replace(/fish and chips/g, 'fishnchips')
-    .replace(/chow mein|chow main|show mein|chowmin|chowmeen|chowmien|chowmen|chowmain|chowmine|chaumin|chaumein|showmein/g, 'chowmein').replace(/\b(coke|pepsi|sprite|fanta|7up|cold drink|colddrink|soft drink)s?\b/g, 'softdrink')
-    .replace(/\b(\d+)\s*x\b/g, '$1 ').replace(/\bx\s*(\d+)\b/g, '$1 ')
-    .replace(/[^a-z0-9؀-ۿ]+/g, ' ').trim();
-}
-function stem(w){ return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }
-function toks(s){ return norm(s).split(' ').filter(function(w){ return w.length > 1 || /\d/.test(w); }).map(stem); }
-GENERIC = GENERIC.map(stem); STOP = STOP.map(stem);
-ITEMS.forEach(function(it){ it.t = toks(it.name.replace(/\(.*?\)/g, '')).filter(function(w){ return STOP.indexOf(w) < 0; }); });
-function lev(a, b){ // edit distance, for typos like "showmein"
-  var prev = [], cur, k, j;
-  for (j = 0; j <= b.length; j++) prev[j] = j;
-  for (k = 1; k <= a.length; k++){
-    cur = [k];
-    for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[k - 1] === b[j - 1] ? 0 : 1));
-    prev = cur;
-  }
-  return prev[b.length];
-}
-function same(a, b){ // tolerates typos like manchoorian or showmein, but not fries vs fried
-  if (a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5))) return true;
-  var short = Math.min(a.length, b.length), gap = Math.abs(a.length - b.length);
-  return (short >= 6 && gap <= 1 && lev(a, b) <= 1) || (short >= 8 && gap <= 2 && lev(a, b) <= 2);
-}
-function score(it, words){
-  var m = it.t.filter(function(t){ return words.some(function(w){ return same(t, w); }); });
-  return { it: it, m: m.length, r: m.length / it.t.length, strong: m.length >= 2 || (m.length === 1 && GENERIC.indexOf(m[0]) < 0) };
-}
-function sizeIn(words, it){
-  if (!it.options.length) return '';
-  var want = words.indexOf('small') >= 0 || words.indexOf('half') >= 0 || words.indexOf('chota') >= 0 || words.indexOf('choti') >= 0 || words.indexOf('regular') >= 0 ? 'small'
-    : words.indexOf('full') >= 0 || words.indexOf('large') >= 0 || words.indexOf('big') >= 0 || words.indexOf('bara') >= 0 || words.indexOf('bari') >= 0 ? 'big' : '';
-  if (!want) return '';
-  var names = it.options.map(function(o){ return o.name; });
-  if (want === 'small') return names.filter(function(n){ return /small|single/i.test(n); })[0] || names[0];
-  return names.filter(function(n){ return /full|large/i.test(n); })[0] || names[names.length - 1];
-}
-function qtyIn(words){
-  for (var k = 0; k < words.length; k++){
-    if (/^\d{1,2}$/.test(words[k])) return Math.max(1, Math.min(20, +words[k]));
-    if (NUMS[words[k]] && !(words[k] === 'do' && words[k + 1] === 'you') && words[k] !== 'a' && words[k] !== 'an') return NUMS[words[k]];
-  }
-  return 0;
-}
-// returns [{cands:[items], q, size, weak}] for every part of the message that names a dish
-function parseOrder(text){
-  var parts = norm(text).split(/\s*(?:\band\b|\baur\b|\bplus\b|\balso\b|\bsath\b|\bor\b(?=\s*\d))\s*/);
-  var out = [];
-  parts.forEach(function(p){
-    var words = p.split(' ').filter(Boolean).map(stem);
-    if (!words.length) return;
-    var sc = ITEMS.map(function(it){ return score(it, words); }).filter(function(x){ return x.m > 0 && x.r >= 0.25; });
-    if (!sc.length) return;
-    var bestM = Math.max.apply(null, sc.map(function(x){ return x.m; }));
-    var top = sc.filter(function(x){ return x.m === bestM; });
-    var mine = top.filter(function(x){ return offered().indexOf(x.it) >= 0; });
-    if (mine.length) top = mine;
-    var bestR = Math.max.apply(null, top.map(function(x){ return x.r; }));
-    var winners = top.filter(function(x){ return x.r === bestR; });
-    var cands = winners.length === 1 && (winners[0].strong || top.length === 1) ? winners : top;
-    out.push({ cands: cands.map(function(x){ return x.it; }), q: qtyIn(words), words: words, weak: !cands.some(function(x){ return x.strong; }) });
-  });
-  return out;
-}
-
-/* ── replies ── */
-function welcome(salam){
-  var hello = salam ? 'Wa Alaikum Assalam! 👋 ' : t('Hello! 👋 ', 'Assalam o Alaikum! 👋 ');
-  return bot(hello + t('Welcome to *Golden Bowl*, Modern Asian Cuisine and Coco Rush continental, all in one place. What would you like today?',
-    '*Golden Bowl* mein khush aamdeed. Modern Asian aur Coco Rush continental, sab ek jagah. Aaj kya pasand karenge?'), { buttons: MENU_BTNS });
-}
-function menuMsg(){
-  if (S.busy) return busyMsg();
-  MENU_PDFS.forEach(function(m){
-    bot('', { wait: 450, say: '📄 ' + m.name, top: '<a class="doc" href="' + m.file + '" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>' + m.name + '</b><span>' + m.info + '</span></span></a>' });
-  });
-  return bot(t('Thank you for your interest in Golden Bowl! 😊 Here are our menus: our main menu, our signature dishes and our Coco Rush desserts.\nJust type what you would like, for example *2 Chicken Corn Soup Full*, and I will prepare your order. If you would like a recommendation or have any dietary preference, I will be happy to help.',
-    'Golden Bowl mein dilchaspi ka shukriya! 😊 Yeh hamare menus hain: main menu, signature dishes aur Coco Rush desserts.\nBas likh dein kya pasand karenge, jaise *2 Chicken Corn Soup Full*, aur main aap ka order tayyar kar dunga. Agar koi recommendation chahiye ya khane mein koi khaas pasand hai to main khushi se madad karunga.'));
-}
-function addMoreMsg(){
-  return bot(t('Of course 😊 What else would you like? Just type it here.', 'Zaroor 😊 Aur kya pasand karenge? Bas yahan likh dein.'));
-}
-function item(name){ return ITEMS.filter(function(it){ return it.name === name; })[0]; }
-function offer(names){ S.offer = { items: names.map(item).filter(Boolean), turn: S.turn }; }
-function offered(){ return S.offer && S.turn - S.offer.turn <= 2 ? S.offer.items : []; } // only for the next two messages
-function bestSellers(){
-  offer(['Golden Bowl Special Chowmein', 'Golden Bowl Special Soup']);
-  return bot(t('⭐ Our guests love these the most:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nWould you like me to add one of these for you? Tap below, or type your order, for example *2 Special Chowmein*.',
-    '⭐ Hamare guests ki sab se pasandeeda dishes:\n• *Golden Bowl Special Chowmein*  Rs 1,790\n• *Golden Bowl Special Soup*  Small Rs 790, Full Rs 2,190\nKya main in mein se koi aap ke order mein add kar doon? Neeche tap karein, ya order likh dein, jaise *2 Special Chowmein*.'),
-    { buttons: [{ label: '🍜 Special Chowmein' }, { label: '🍲 Special Soup' }, { label: '✅ Add both' }] });
-}
-// "yes", "add both", "the first one", "can you do that for me" after the bot suggested dishes
-function takeOffer(text){
-  var offers = offered(), n = norm(text);
-  if (!offers.length || parseOrder(text).length) return null;
-  var pick = /\b(first|1st|pehl[aeiy])\b/.test(n) ? [offers[0]] : (/\b(second|2nd|other one|dusr[aeiy]|doosr[aeiy])\b/.test(n) && offers[1]) ? [offers[1]] : null;
-  var yes = /\b(yes|yeah|yep|yup|ok|okay|sure|both|all of them|go ahead|do (that|it|this)|for me|sounds good|perfect|great|lets do|let s do|(take|add|order|get|have|want) (it|them|both|that|those|these|this)|theek|thik|kar do|kardo|de do|dedo|haan|han|ji|jee|zaroor|wohi|yehi|done)\b/.test(n);
-  if (!pick && (!yes || /\b(no|nahi|nai|nah|not|dont|don t|mat)\b/.test(n))) return null;
-  S.offer = null;
-  if (S.busy) return busyMsg();
-  var list = pick || offers;
-  if (list.length > 2) return addParsed([{ cands: list, q: 1, words: [] }]); // asks which one
-  var q = +((n.match(/\b(\d{1,2})\b/) || [])[1] || 1);
-  bot(t('Of course 😊 ' + (list.length > 1 ? 'Adding both for you.' : 'Adding *' + list[0].name + '* for you.'),
-    'Ji zaroor 😊 ' + (list.length > 1 ? 'Dono add kar raha hoon.' : '*' + list[0].name + '* add kar raha hoon.')), { wait: 500 });
-  return addParsed(list.map(function(it){ return { cands: [it], q: q, words: toks(text) }; }));
-}
-// "remove the soup", "soup hata do"
-function removeItems(text){
-  var found = parseOrder(text.replace(/remove|delete|hata ?do|hatao|hata|nikal ?do|nikalo|nikal|take out/gi, ' '));
-  var gone = [];
-  S.order = S.order.filter(function(l){
-    var hit = found.some(function(f){ return f.cands.indexOf(ITEMS[l.i]) >= 0; });
-    if (hit) gone.push(ITEMS[l.i].name);
-    return !hit;
-  });
-  if (!gone.length) return bot(t('Which item would you like me to remove? Your order has: ', 'Kaun si cheez nikaal doon? Aap ke order mein hai: ') + S.order.map(function(l){ return '*' + ITEMS[l.i].name + '*'; }).join(', '));
-  if (!S.order.length) return bot(t('Done 👍 I have removed *' + gone.join(', ') + '*. Your order is now empty. What would you like instead?', 'Ho gaya 👍 *' + gone.join(', ') + '* nikaal diya. Aap ka order ab khali hai. Is ki jagah kya pasand karenge?'), { buttons: MENU_BTNS });
-  bot(t('Done 👍 I have removed *' + gone.join(', ') + '*.', 'Ho gaya 👍 *' + gone.join(', ') + '* nikaal diya.'), { wait: 500 });
-  return showReceipt();
-}
-// decor reservations, as set by the Golden Bowl team
-function decor(text){
-  var n = norm(text), notes = [], ur = [];
-  var people = +((n.match(/\b(\d+)\s*(people|persons|person|guests|log|afrad|bande|members|pax)\b/) || [])[1] || 0);
-  var tm = n.match(/\b(\d{1,2})(?:[: ](\d{2}))?\s*(pm|am|baje)\b/);
-  if (/\b(friday|jumma|jumma?h|monday|peer|pir)\b/.test(n)){ notes.push('Decor bookings are not available on *Fridays and Mondays*. Could another day work for you?'); ur.push('*Jumma aur Peer* ko decor bookings available nahi hain. Kya koi aur din aap ke liye theek rahega?'); }
-  if (/roof ?top|chhat/.test(n) && people && people < 15){ notes.push('The *rooftop* is reserved for groups of 15 to 20 persons or more, so for ' + people + ' guests we would set up your decor in our family hall.'); ur.push('*Rooftop* sirf 15 se 20 ya us se zyada afrad ke group ke liye hai, is liye ' + people + ' mehmanon ke liye decor family hall mein hoga.'); }
-  if (tm && tm[3] !== 'am' && ((+tm[1] > 8 && +tm[1] < 12) || (+tm[1] === 8 && +(tm[2] || 0) > 0))){ notes.push('Decor bookings are available until *8:00 PM*. Could an earlier arrival time work for you?'); ur.push('Decor bookings *8:00 PM* tak hain. Kya thora pehle aana mumkin hoga?'); }
-  if (/\b(today|tomorrow|aaj|kal)\b/.test(n)){ notes.push('Decor needs to be booked at least *2 days in advance*, so today or tomorrow may not be possible.'); ur.push('Decor kam az kam *2 din pehle* book karni hoti hai, is liye aaj ya kal shayad mumkin na ho.'); }
-  api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Decor booking: ' + text });
-  return bot(t('🎉 Thank you for choosing Golden Bowl for your celebration!' + (notes.length ? '\n\n' + notes.join('\n') : '') +
-      '\n\n*How our decor reservations work*\n• Every day except Friday and Monday, until 8:00 PM\n• Please book at least 2 days in advance\n• Rooftop decor is for groups of 15 to 20 persons or more\n• Full decor charges are paid in advance, and 50% is refunded on cancellation\n• Your table is held for 15 minutes after your arrival time\n• We do not have a private area for decor\n\nTo reserve, kindly share your *name, contact number, number of persons, date and arrival time*. Our team will then call you to confirm the decor package and charges 🙏',
-    '🎉 Apni khushi ke liye Golden Bowl chunne ka shukriya!' + (ur.length ? '\n\n' + ur.join('\n') : '') +
-      '\n\n*Hamari decor reservation ka tareeqa*\n• Jumma aur Peer ke ilawa har din, 8:00 PM tak\n• Kam az kam 2 din pehle book karein\n• Rooftop decor 15 se 20 ya us se zyada afrad ke group ke liye hai\n• Decor ki poori raqam advance mein adaa hoti hai, cancel karne par 50% wapas milta hai\n• Aap ki table arrival time ke baad 15 minute tak hold rahti hai\n• Decor ke liye koi private area nahi hai\n\nReservation ke liye apna *naam, contact number, afrad ki tadaad, tareekh aur aane ka waqt* bhej dein. Hamari team aap ko call kar ke decor package aur charges confirm kar degi 🙏'));
-}
-function hours(){
-  return bot(t('Thank you for reaching out! 😊\n🕚 We are open every day, *11:00 AM to 12:00 AM*.\n📍 ' + ADDRESS + '. Parking and family hall available.\n🗺️ Directions: ' + MAPS + '\n🛵 Delivery: about 45 minutes, in selected areas, *FREE* on orders of Rs 2,500 or more.\n🛍️ Takeaway: ready in 15 to 20 minutes.\nWe would love to welcome you soon!',
-    'Rabta karne ka shukriya! 😊\n🕚 Hum roz *11:00 AM se 12:00 AM* tak open hain.\n📍 ' + ADDRESS + '. Parking aur family hall available hai.\n🗺️ Rasta: ' + MAPS + '\n🛵 Delivery: takreeban 45 minute, makhsoos areas mein, Rs 2,500 ya us se zyada ke order par *FREE*.\n🛍️ Takeaway: 15 se 20 minute mein tayyar.\nHum aap ka intezar karenge!'));
-}
-function busyMsg(){
-  var at = new Date(Date.now() + 30 * 60000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  return bot(t('So sorry 🙏 Our kitchen is very busy right now and is not taking new WhatsApp orders for a short while. You can order again after *' + at + '*. I can still show you the menu and answer any question.',
-    'Maazrat 🙏 Is waqt hamara kitchen bohat busy hai aur thori dair ke liye naye WhatsApp orders nahi le raha. Aap *' + at + '* ke baad dobara order kar sakte hain. Menu dekhna ho ya koi sawal ho to zaroor poochein.'));
-}
-function showReceipt(){
-  return bot(receipt(S.order) + '\n' + t('Shall I confirm this order, or would you like to add anything else?', 'Kya yeh order confirm kar dun, ya kuch aur add karna hai?'), { buttons: MORE_BTNS });
-}
-function checkout(){
-  if (!S.order.length) return bot(t('Your cart is empty 😊 What would you like to order?', 'Aap ka cart abhi khali hai 😊 Kya order karna chahenge?'), { buttons: [{ label: '🍽️ Order Food' }] });
-  if (S.busy) return busyMsg();
-  return bot(t('📝 Almost done! Please tap below to add your first name, last name, delivery or takeaway, and your address.', '📝 Bas aakhri step! Neeche tap kar ke apna pehla naam, aakhri naam, delivery ya takeaway, aur address add karein.'), { buttons: [{ label: 'Add details', act: 'flow', icon: 'i-doc' }] });
-}
-function askNext(){ // asks about the first dish that still needs a size or a choice
-  var p = S.pend;
-  if (!p || !p.queue.length){ S.pend = null; return showReceipt(); }
-  var x = p.queue[0];
-  if (x.cands.length > 1){
-    var names = x.cands.slice(0, 4).map(function(it){ return '*' + it.name + '* (' + fromPrice(it) + ')'; });
-    return bot(t('Which one would you like? ', 'Kaun si chahiye? ') + names.join(t(', ', ', ')) + (x.cands.length > 4 ? t(' or another one from the menu', ' ya menu mein se koi aur') : ''));
-  }
-  var it = x.cands[0];
-  return bot(t('Which size for *' + it.name + '*?', '*' + it.name + '* ka size kaun sa chahiye?'), {
-    buttons: it.options.map(function(o){ return { label: o.name + ' ' + money(o.price) }; })
-  });
-}
-function addParsed(found){
-  S.pend = { queue: [] };
-  found.forEach(function(f){
-    var q = f.q || 1;
-    if (f.cands.length === 1){
-      var it = f.cands[0], size = sizeIn(f.words, it);
-      if (it.options.length && !size) S.pend.queue.push({ cands: [it], q: q });
-      else addTo(S.order, it.i, size, q);
-    } else S.pend.queue.push({ cands: f.cands, q: q, words: f.words });
-  });
-  return askNext();
-}
-function answerPending(text){ // reply to "which one" or "which size"
-  var p = S.pend, x = p.queue[0], words = toks(text);
-  if (x.cands.length > 1){
-    var sc = x.cands.map(function(it){ return score(it, words); }).filter(function(s){ return s.m > 0; });
-    if (!sc.length) return false;
-    var best = sc.sort(function(a, b){ return b.m - a.m || b.r - a.r; })[0].it;
-    x.cands = [best];
-    var size = sizeIn(words.concat(x.words || []), best);
-    if (best.options.length && !size) return askNext();
-    addTo(S.order, best.i, size, x.q); p.queue.shift(); return askNext();
-  }
-  var it = x.cands[0], s = sizeIn(words, it) || (it.options.filter(function(o){ return norm(text).indexOf(o.name.toLowerCase()) >= 0; })[0] || {}).name;
-  if (!s) return false;
-  addTo(S.order, it.i, s, x.q); p.queue.shift(); return askNext();
-}
-function placeOrder(f){
-  if (f.type === 'Delivery' && sum(S.order) < MIN_DELIVERY){
-    return bot(t('Delivery needs a minimum order of *Rs 2,500*. Your order is ' + money(sum(S.order)) + ', so please add ' + money(MIN_DELIVERY - sum(S.order)) + ' more, or choose 🛍️ Takeaway at checkout.',
-      'Delivery ke liye kam se kam *Rs 2,500* ka order zaroori hai. Aap ka order ' + money(sum(S.order)) + ' ka hai, ' + money(MIN_DELIVERY - sum(S.order)) + ' ka mazeed add kar lein, ya checkout par 🛍️ Takeaway chun lein.'), { buttons: MORE_BTNS });
-  }
-  var lines = S.order.slice(), seq = S.seq;
-  S.order = [];
-  queue = queue.catch(report).then(function(){
-    if (seq !== S.seq) return;
-    typing(true);
-    return api({ action: 'order', name: f.name, contactPhone: f.phone, orderType: f.type, address: f.addr, notes: f.notes,
-                 lines: lines.map(function(l){ return { name: ITEMS[l.i].name, option: l.o, qty: l.q }; }) });
-  }).then(function(res){ // never return bot() here: it waits on this same queue
-    if (seq !== S.seq) return;
-    typing(false);
-    if (res && res.ok) return void received(f, lines, res);
-    if (res && res.error === 'ORDERS_PAUSED'){
-      S.order = lines;
-      return void bot(t('So sorry 🙏 Our kitchen is very busy right now and has paused new WhatsApp orders' + (res.reopenAt ? ' until *' + res.reopenAt + '*' : ' for a short while') + '. Your cart is saved, please check out again then.',
-        'Maazrat 🙏 Is waqt kitchen bohat busy hai aur naye WhatsApp orders' + (res.reopenAt ? ' *' + res.reopenAt + '* tak' : ' thori dair ke liye') + ' band hain. Aap ka cart save hai, tab dobara checkout kar lein.'));
+    if (S.waiting && Date.now() - S.waitSince > 60000){
+      S.waiting = 0;
+      note('The assistant is taking longer than usual. Please send your message again.');
     }
-    if (res && res.item && /SOLD_OUT|UNKNOWN_ITEM|BAD_OPTION/.test(res.error)){
-      S.order = lines.filter(function(l){ return ITEMS[l.i].name !== res.item; });
-      return void bot(t('Sorry 🙏 *' + res.item + '* is not available right now, so I took it out of your order.', 'Maazrat 🙏 *' + res.item + '* is waqt available nahi, is liye order se nikal diya hai.') +
-        (S.order.length ? '\n' + receipt(S.order) : ''), { buttons: S.order.length ? MORE_BTNS : MENU_BTNS });
-    }
-    S.order = lines; // kitchen not reachable: never pretend the order went through
-    bot(t('Sorry 🙏 I could not reach the kitchen just now, so your order was not sent. Your cart is saved, please tap *Checkout* again in a minute.',
-      'Maazrat 🙏 Is waqt kitchen se rabta nahi ho saka, is liye order nahi gaya. Aap ka cart save hai, thori dair mein dobara *Checkout* karein.'), { buttons: MORE_BTNS });
+    typing(S.waiting > 0);
   });
 }
-function received(f, lines, res){
-  var no = res.orderId;
-  S.last = { no: no, lines: lines, total: res.total, type: f.type, addr: f.addr, name: f.name, status: 'PENDING', eta: '' };
-  var bill = res.subtotal !== sum(lines) ? '🧾 *Your order*\n' + res.items.split(', ').join('\n') + '\n*Subtotal: ' + money(res.subtotal) + '*' : receipt(lines);
-  if (res.taxes && res.taxes.length) bill += '\n' + res.taxes.map(function(x){ return x.name + ': ' + money(x.amount); }).join('\n') + '\n*Total: ' + money(res.total) + '*';
-  var where = f.type === 'Delivery' ? '🛵 Delivery to: ' + f.addr : '🛍️ Takeaway from Golden Bowl';
-  bot('✅ *Order received!* #' + no + '\n' + bill + '\n' + where + '\n' + t('Our team is checking your order now. You will get a confirmation with the time shortly. Shukriya! 🙏',
-    'Hamari team aap ka order check kar rahi hai. Thori dair mein time ke sath confirmation aa jayegi. Shukriya! 🙏'), { quiet: true });
-  watch(no); // only the kitchen confirms: the phone waits for staff to tap Approve or Reject
-}
-// checks the kitchen every 3 seconds until staff tap Approve or Reject, then shows the WhatsApp message they send
-function watch(no){
-  var seq = S.seq, live = function(){ return seq === S.seq && S.last && S.last.no === no && S.last.status === 'PENDING'; };
-  (function tick(){
-    setTimeout(function(){
-      if (!live()) return;
-      api({ action: 'status' }).then(function(r){
-        if (!live()) return;
-        if (!r || !r.found || r.orderId !== no || r.status === 'PENDING') return tick();
-        S.last.status = r.status; S.last.eta = r.eta || ''; S.last.total = r.total; S.last.reason = r.rejectReason || '';
-        if (r.message) bot(r.message, { wait: 900, quiet: true });
-      });
-    }, 3000);
-  })();
-}
-var NOT_ON_MENU = ['pizza', 'biryani', 'karahi', 'nihari', 'haleem', 'shawarma', 'kebab', 'kabab', 'tikka', 'paratha', 'naan', 'roti', 'pulao', 'daal', 'sajji', 'handi', 'zinger', 'broast', 'ice cream', 'icecream', 'coffee', 'latte', 'cappuccino', 'tea', 'chai', 'shake', 'milkshake'];
+(function loop(){ poll(); setTimeout(loop, S.waiting ? 1000 : 3000); })();
 
-function understand(text){
-  var n = norm(text), w = n.split(' ');
-  var has = function(re){ return re.test(n); };
-  var lang = detectLang(text); if (lang) S.lang = lang; else if (/^[a-z0-9 ]+$/.test(n) && w.length >= 3 && !S.langLocked) S.lang = 'en';
-  var question = /\?/.test(text) || has(/^(do|does|is|are|can|kya|kia|what|which|how|any)\b|\b(have|hai|milega|milegi|available|price|kitne ka|kitne ki|how much|rate)\b/);
-
-  // answers to a question the bot just asked
-  if (S.pend && S.pend.cancel){
-    S.pend = null;
-    if (has(/\b(yes|yeah|haan|han|ji|jee|ok|okay|sure)\b/) || (has(/cancel/) && !has(/\b(no|nahi|keep)\b/))) return cancelNow();
-    return bot(t('No problem, your order #' + S.last.no + ' stays as it is 👍', 'Theek hai, aap ka order #' + S.last.no + ' waise hi rahega 👍'));
-  }
-  if (S.pend && S.pend.add){
-    var a = S.pend.add; S.pend = null;
-    if (has(/\b(yes|yeah|haan|han|ji|jee|ok|okay|sure|add|please|zaroor|kar do|karein)\b/)) return addParsed([{ cands: [a], q: 1, words: [] }]);
-  }
-  if (S.pend && S.pend.queue && S.pend.queue.length){
-    var done = answerPending(text);
-    if (done) return done;
-  }
-  var took = takeOffer(text);
-  if (took) return took;
-  if (S.order.length && has(/\b(remove|delete|hata|hatao|nikal|nikalo|take out)\b/)) return removeItems(text);
-
-  if (has(/\b(where|kahan|kidhar)\b.*\border\b|\border\b.*\b(status|kahan|kidhar|kab|kitni dair|kitni der|time)\b|\bstatus\b|how long|kitna time|kitni (dair|der)|\bkab (aye|aaye|aega|ayega|aayega|aaega|pohanche)/)) return status();
-  if (has(/\bcancel|cansel/)) return cancelAsk();
-  if (has(/\b(talk|speak|baat)\b.*\b(person|human|staff|manager|team|insaan|banda|kisi)\b|\breal person\b|\bmanager\b|\bhuman\b/)) return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Wants to talk to staff: ' + text }), bot(t('Sure 🙏 A team member will reply right here in this chat shortly.', 'Ji zaroor 🙏 Hamari team ka koi member isi chat mein jald reply karega.'));
-  if (has(/\bprivate\b|separate (room|area|hall|space)|\bcabin\b|alag (jagah|room|hall)/)) return bot(t('We are sorry 🙏 We do not have a private area for decor. Our family hall is a lovely option, and for groups of 15 to 20 persons or more, decor is also available on our rooftop.',
-    'Maazrat 🙏 Decor ke liye hamare paas koi private area nahi hai. Hamara family hall ek acha intikhab hai, aur 15 se 20 ya us se zyada afrad ke group ke liye rooftop par bhi decor available hai.'));
-  if (has(/decor|decorat|sajaw|birthday|anniversary|surprise(?! me\b)|roof ?top|\bchhat\b/)) return decor(text);
-  if (has(/birthday|\bparty\b|\bevent|corporate|\bbook\b|booking|reserv|anniversary|gathering|\b\d+ (people|persons|person|guests|log|afrad|bande)\b/))
-    return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: text }), bot(t('🎉 We would love to host you! Golden Bowl hosts birthdays, corporate dinners and large groups, with set menus and per head prices. I have passed your request to our team and they will call you back shortly to plan everything.',
-      '🎉 Zaroor! Golden Bowl mein birthdays, corporate dinners aur bare groups ke liye set menus aur per head prices available hain. Main ne aap ki request team ko bhej di hai, woh jald aap ko call kar ke sab tay kar lenge.'));
-
-  var orderish = has(/\b(want|order|add|get|give|need|chahiye|chahye|chaiye|chahie|de do|dedo|bhej|bhejein|send|lena|lene|mangwana|mangwani)\b/);
-  // a common word like "spicy" only counts as a dish when the message is clearly an order
-  var found = parseOrder(text).filter(function(f){
-    return !f.weak || f.q || orderish || f.words.every(function(x){ return STOP.indexOf(x) >= 0 || f.cands.some(function(it){ return it.t.some(function(t){ return same(t, x); }); }); });
-  });
-  if (found.length){
-    if (question && found.length === 1 && found[0].cands.length === 1){
-      var it = found[0].cands[0]; S.pend = { add: it };
-      return bot(t('Yes 😊 *' + it.name + '* is on our menu: ' + priceText(it) + '. Shall I add it to your order?',
-        'Ji haan 😊 *' + it.name + '* hamare menu mein hai: ' + priceText(it) + '. Aap ke order mein add kar doon?'), { buttons: [{ label: '✅ Yes, add it' }, { label: '🍽️ Order Food' }] });
-    }
-    if (S.busy) return busyMsg();
-    return addParsed(found);
-  }
-
-  var miss = NOT_ON_MENU.filter(function(d){ return n.indexOf(d) >= 0; })[0];
-  if (miss){
-    var D = miss.replace(/^\w/, function(c){ return c.toUpperCase(); });
-    offer(['Golden Bowl Special Chowmein']);
-    return bot(t('Sorry, *' + D + '* is not on our menu 😊 You might love our *Golden Bowl Special Chowmein* (Rs 1,790), a guest favourite ⭐ Shall I add it for you?',
-      'Maazrat, *' + D + '* hamare menu mein nahi hai 😊 Aap hamari *Golden Bowl Special Chowmein* (Rs 1,790) try karein, yeh hamari best seller hai ⭐ Add kar doon?'));
-  }
-  if (has(/\b(timing|timings|hours|open|close|closing|opening|khul|band|address|location|located|where are you|kahan (hai|hain|ho)|kidhar (hai|hain|ho)|direction|map|parking)\b/)) return hours();
-  if (has(/deliver|delivery|charges|minimum|min order/))
-    return bot(t('Thank you for asking 🛵 We deliver to selected areas of Faisalabad. Delivery takes about 45 minutes and is *FREE* on orders of Rs 2,500 or more. Please add your address at checkout and our team will confirm your area with your order. Takeaway is ready in 15 to 20 minutes.',
-      'Poochne ka shukriya 🛵 Hum Faisalabad ke makhsoos areas mein delivery karte hain. Delivery mein takreeban 45 minute lagte hain aur Rs 2,500 ya us se zyada ke order par *FREE* hai. Checkout par apna address likh dein, team order ke sath aap ka area confirm kar degi. Takeaway 15 se 20 minute mein tayyar hota hai.'));
-  if (has(/\bdeal|discount|offer|promo|loyalty|student/)) return api({ action: 'query', name: S.last ? S.last.name : '', inquiry: 'Wants the discount file: ' + text }),
-    bot(t('Thank you for asking! 😊 Our team will share our current discount details with you here shortly.',
-      'Poochne ka shukriya! 😊 Hamari team jald hi hamare maujooda discounts ki tafseel aap ko yahin bhej degi.'));
-  if (has(/payment|\bpay\b|jazz ?cash|easy ?paisa|\bcard\b|\bcash\b|\bbank\b|transfer/))
-    return bot(t('We accept cash, debit or credit card, bank transfer, JazzCash and Easypaisa 💳 For a transfer, our team shares the details when confirming your order.',
-      'Hum cash, debit ya credit card, bank transfer, JazzCash aur Easypaisa lete hain 💳 Transfer ke liye team order confirm karte waqt details bhej degi.'));
-  if (has(/\bhalal\b/)) return bot(t('Yes, all our food is 100% halal ✅', 'Ji haan, hamara sara khana 100% halal hai ✅'));
-  if (has(/\bveg\b|vegetarian|vegan|sabzi/)) return offer(['Vegetable Chowmein', 'Vegetable Fried Rice', 'Steamed White Rice']), bot(t('🥦 Vegetarian options: *Vegetable Chowmein* (Rs 1,390), *Vegetable Fried Rice* (Rs 1,490) and *Steamed White Rice* (Rs 1,190). For strict dietary needs, add a note at checkout and the kitchen will confirm.',
-    '🥦 Vegetarian mein: *Vegetable Chowmein* (Rs 1,390), *Vegetable Fried Rice* (Rs 1,490) aur *Steamed White Rice* (Rs 1,190). Agar koi khaas parhez ho to checkout par note likh dein, kitchen confirm kar dega.'));
-  if (has(/spic|mirch|less oil|no onion|extra sauce|kam tez/)) return bot(t('Of course 😊 Just add it to the notes at checkout, for example *less spicy* or *no onions*, and the kitchen will take care of it.',
-    'Bilkul 😊 Checkout par notes mein likh dein, jaise *kam spicy* ya *pyaz nahi*, kitchen khayal rakhega.'));
-  if (has(/allerg|\bnut\b|\bnuts\b|gluten|dairy/)) return bot(t('Good question 🙏 *Chicken Cashew Nut* contains nuts and all seafood dishes contain seafood. For any other allergy, add it to the notes at checkout and the kitchen will confirm.',
-    'Acha sawal 🙏 *Chicken Cashew Nut* mein nuts hain aur seafood dishes mein seafood hai. Kisi aur allergy ke liye checkout par note likh dein, kitchen confirm kar dega.'));
-  if (has(/\bkid|children|child|bach/)) return bot(t('Smaller portions are available for kids 👶 Soups come in Small and Full, and for other dishes just add *smaller portion for kids* to your notes.',
-    'Bachon ke liye chhote portions mil jate hain 👶 Soups Small aur Full mein hain, baqi dishes ke liye notes mein *bachon ke liye chhota portion* likh dein.'));
-  if (has(/panda/)) return bot(t('We are on Foodpanda too, but Foodpanda prices are different. WhatsApp orders use our own restaurant prices 😊', 'Hum Foodpanda par bhi hain, lekin wahan prices mukhtalif hain. WhatsApp orders par hamari restaurant prices lagti hain 😊'));
-  if (has(/\bcheckout\b|check out|place order|confirm order|\bthat s all\b|\bthats all\b|\bbas\b|\bdone\b/)) return checkout();
-  if (has(/add more|aur add|more items/)) return addMoreMsg();
-  if (has(/\bbest|popular|recommend|famous|suggest|must try|acha kya|kya acha|surprise me|you (choose|pick|decide)|(pick|choose|order) for me|what should i (get|order|have|try)/)) return bestSellers();
-  if (has(/\bmenu\b|catalog|\border\b|khana|\bfood\b|dishes|kya (hai|milta)|what do you have/)) return menuMsg();
-  if (has(/thank|thanks|\bthx\b|shukriya|shukria|jazak/)) return bot(t('You are most welcome! 😊 Enjoy your meal.', 'Aap ka bohat shukriya! 😊 Khana enjoy karein.'));
-  if (has(/salam|slam|\baoa\b/)) return welcome(true);
-  if (has(/^(hi+|hello+|hey+|hlo|helo|yo|good (morning|afternoon|evening)|hi there)\b/)) return welcome(false);
-  return bot(t('Sorry, I did not quite get that 😊 You can tap a button below or type your order, for example *2 Chicken Corn Soup Full*.',
-    'Maazrat, main samjha nahi 😊 Neeche button par tap karein ya apna order likh dein, jaise *2 Chicken Corn Soup Full*.'), { buttons: MENU_BTNS });
-}
-function status(){
-  var o = S.last;
-  if (!o) return bot(t('I could not find an order from you today 😊 Would you like to place one?', 'Aaj aap ka koi order nahi mila 😊 Order karna chahenge?'), { buttons: [{ label: '🍽️ Order Food' }] });
-  if (o.status === 'PENDING') return bot(t('Your order *#' + o.no + '* is with our team right now 👨‍🍳 You will get the confirmation with the time in a moment.', 'Aap ka order *#' + o.no + '* is waqt team ke paas hai 👨‍🍳 Thori dair mein time ke sath confirmation aa jayegi.'));
-  if (o.status === 'CANCELLED') return bot(t('Your order *#' + o.no + '* was cancelled. You can place a new order anytime 🙏', 'Aap ka order *#' + o.no + '* cancel ho chuka hai. Aap kabhi bhi naya order kar sakte hain 🙏'));
-  if (o.status === 'REJECTED') return bot(t('Sorry 🙏 We could not accept order *#' + o.no + '*' + (o.reason ? ' (' + o.reason + ')' : '') + '. You can place a new order anytime.',
-    'Maazrat 🙏 Order *#' + o.no + '* qabool nahi ho saka' + (o.reason ? ' (' + o.reason + ')' : '') + '. Aap kabhi bhi naya order kar sakte hain.'));
-  var eta = o.eta || (o.type === 'Delivery' ? '45 min' : '20 min');
-  return bot(t('Your order *#' + o.no + '* is confirmed ✅ ' + (o.type === 'Delivery' ? 'It will reach you in about ' + eta + ' 🛵' : 'It will be ready for pickup in about ' + eta + ' 🛍️'),
-    'Aap ka order *#' + o.no + '* confirm hai ✅ ' + (o.type === 'Delivery' ? 'Takreeban ' + eta + ' mein aap tak pohanch jayega 🛵' : 'Takreeban ' + eta + ' mein pickup ke liye tayyar hoga 🛍️')));
-}
-function cancelAsk(){
-  var o = S.last;
-  if (!o || o.status === 'CANCELLED') return bot(t('There is no order to cancel right now 😊', 'Is waqt cancel karne ke liye koi order nahi hai 😊'));
-  if (o.status === 'APPROVED') return bot(t('Sorry 🙏 Order *#' + o.no + '* is already confirmed and the kitchen has started preparing it, so it can no longer be cancelled. Our Guest Relations Officer will contact you if you need help.',
-    'Maazrat 🙏 Order *#' + o.no + '* confirm ho chuka hai aur kitchen ne tayyari shuru kar di hai, is liye ab cancel nahi ho sakta. Zaroorat ho to hamara Guest Relations Officer aap se rabta karega.'));
-  S.pend = { cancel: true };
-  return bot(t('Cancel order *#' + o.no + '*?', 'Order *#' + o.no + '* cancel kar dein?'), { buttons: [{ label: 'Yes, cancel it' }, { label: 'No, keep it' }] });
-}
-function cancelNow(){
-  var o = S.last, seq = S.seq;
-  var done = function(){ o.status = 'CANCELLED'; bot(t('✅ Order *#' + o.no + '* has been cancelled. You can place a new order anytime 🙏', '✅ Order *#' + o.no + '* cancel ho gaya hai. Aap kabhi bhi naya order kar sakte hain 🙏')); };
-  if (o.status !== 'PENDING') return cancelAsk();
-  queue = queue.catch(report).then(function(){ if (seq !== S.seq) return; typing(true); return api({ action: 'cancel' }); }).then(function(r){
-    if (seq !== S.seq) return;
-    typing(false);
-    if (r && r.cancelled) return void done();
-    if (r && r.reason === 'ALREADY_APPROVED') return void bot(t('Sorry 🙏 Order *#' + o.no + '* was just confirmed and the kitchen has started preparing it, so it can no longer be cancelled.',
-      'Maazrat 🙏 Order *#' + o.no + '* abhi confirm ho gaya hai aur kitchen ne tayyari shuru kar di hai, is liye ab cancel nahi ho sakta.'));
-    bot(t('Sorry, I could not reach the kitchen just now 🙏 Please try again in a moment.', 'Maazrat, is waqt kitchen se rabta nahi ho saka 🙏 Thori dair mein dobara koshish karein.'));
-  });
-}
-
-/* ── respect: 3 polite warnings, then the bot stops replying, like the real one ── */
-var RUDE = /\b(idiots?|stupid|dumb|useless|moron|loser|shut ?up|fu+c+k\w*|fck|wtf|shit\w*|bitch\w*|bastard\w*|asshole\w*|ass|crap|screw you|go to hell|chup kar\w*|chup kro|bakwas|bewa?[kq]oo?f|bevakoof|gadh[aey]|gadhay|ullu|kutt[aeiy]\w*|harami\w*|haramzad\w*|kamin[aeiy]\w*|lanat|lanti|chutiy\w*|chutia|b[ae]h?e?n ?chod|madar ?chod|bkl|bsdk|tharki)\b/;
-var RUDE_UR = /کتے|کتا|حرامی|بکواس|بیوقوف|بے وقوف|گدھا|گدھے|کمینہ|کمینے|لعنت|چپ کر/;
-function warn(text){
-  var lang = detectLang(text); if (lang) S.lang = lang;
-  S.warns++;
-  var w = { flag: 'ABUSE' };
-  if (S.warns === 1) return bot(t('Please keep the chat respectful 🙏 I am here to help with your Golden Bowl order. What would you like today?',
-    'Meharbani kar ke chat mein izzat ka khayal rakhein 🙏 Main aap ke Golden Bowl order mein madad ke liye haazir hoon. Aaj kya pasand karenge?'), w);
-  if (S.warns === 2) return bot(t('This is a second reminder 🙏 Please keep the chat respectful, otherwise I will not be able to reply on this chat.',
-    'Yeh doosri yaad dehani hai 🙏 Meharbani kar ke izzat se baat karein, warna main is chat par jawab nahi de sakunga.'), w);
-  S.muted = true;
-  bot(t('I am sorry, I cannot continue this chat 🙏 The Golden Bowl team can still see your messages.',
-    'Maazrat, main yeh chat jari nahi rakh sakta 🙏 Golden Bowl ki team aap ke messages dekh sakti hai.'), w);
-  var seq = S.seq;
-  return queue.then(function(){ if (seq === S.seq) toast('🔇 Bot muted after 3 warnings. Tap Restart chat to start over.', 4000); });
-}
-
-/* ── sending ── */
-function sendUser(text){ // whatever happens, the customer gets an answer
-  try { return handle(text); } catch (e){
-    report(e);
-    return bot(t('Sorry, I did not quite get that 😊 You can tap a button below or type your order, for example *2 Chicken Corn Soup Full*.',
-      'Maazrat, main samjha nahi 😊 Neeche button par tap karein ya apna order likh dein, jaise *2 Chicken Corn Soup Full*.'), { buttons: MENU_BTNS });
-  }
-}
-function handle(text){
+/* ── sending: what the customer types, taps or sends goes to the AI ── */
+function send(text, html){
   text = String(text || '').trim(); if (!text) return;
-  row('out', fmt(text));
-  mirror('say', text);
-  if (S.muted) return; // no reply and no AI cost after 3 warnings
-  if (S.human) return; // staff are chatting from the staff website, the AI stays quiet
-  if (RUDE.test(norm(text)) || RUDE_UR.test(text)) return warn(text);
-  var b = text.replace(/^[^\w]+/u, '').toLowerCase();
-  if (b === 'order food') return menuMsg();
-  if (b === 'best sellers') return bestSellers();
-  if (b === 'hours & address') return hours();
-  if (b === 'add more') return addMoreMsg();
-  if (b === 'checkout' || b === 'confirm order') return checkout();
-  S.turn++;
-  return understand(text);
-}
-$('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) sendUser(v); else media('voice'); });
-/* ── voice notes, photos and calls: the bot can only read text, and says so politely ── */
-var MEDIA = {
-  voice: { tag: '[VOICE NOTE]', en: 'Thank you for your voice message 🙏 I am unable to listen to voice notes at the moment. Kindly type your message here and I will take care of it for you right away.',
-           ur: 'Aap ke voice message ka shukriya 🙏 Main is waqt voice notes nahi sun sakta. Meharbani farma kar apna paigham yahan likh dein, main foran aap ki madad karunga.' },
-  photo: { tag: '[PHOTO]', en: 'Thank you for sharing this 🙏 I am unable to open photos or files at the moment. Kindly describe what you need in a message and I will take care of it for you right away.',
-           ur: 'Bhejne ka shukriya 🙏 Main is waqt tasveerein ya files nahi khol sakta. Meharbani farma kar apni zaroorat likh kar bata dein, main foran aap ki madad karunga.' },
-  call: { tag: '[CALL]', en: 'Thank you for calling Golden Bowl 🙏 I am unable to take calls at the moment, but I would be glad to help you right here. Kindly type your message and I will take care of it for you.',
-          ur: 'Golden Bowl ko call karne ka shukriya 🙏 Main is waqt call receive nahi kar sakta, lekin yahin chat par aap ki madad ke liye haazir hoon. Meharbani farma kar apna paigham likh dein, main foran madad karunga.' }
-};
-function media(kind, video){
   closeAll(); closeMenu();
-  var pics = ITEMS.filter(function(it){ return it.photo; });
-  row('out', kind === 'voice' ? '<div class="voice"><i class="play"></i><i class="wave"></i><span>0:0' + (4 + Math.floor(Math.random() * 6)) + '</span></div>'
-    : kind === 'photo' ? '<img class="photo" src="img/' + pics[Math.floor(Math.random() * pics.length)].photo + '.jpg" alt="Photo">'
+  row('out', html || fmt(text));
+  if (!API.url) return note('This demo is not linked to the AI assistant.');
+  var seq = S.seq;
+  api({ action: 'ask', message: text.slice(0, 1500) }).then(function(r){
+    if (seq !== S.seq) return;
+    if (!r || !r.ok) return note(r && r.error === 'TOO_MANY' ? 'Too many messages in a short time. Please wait a little and try again.' : 'The message could not be sent. Please check the internet connection and try again.');
+    state(r);
+    if (r.ai){ S.waiting++; S.waitSince = Date.now(); typing(true); setTimeout(poll, 1500); }
+  });
+}
+$('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) send(v); else media('voice'); });
+// voice notes, photos and calls reach the AI as [VOICE NOTE], [PHOTO] and [CALL], like on WhatsApp
+function media(kind, video){
+  var pics = Object.keys(PHOTOS).map(function(k){ return PHOTOS[k]; });
+  send(kind === 'voice' ? '[VOICE NOTE]' : kind === 'photo' ? '[PHOTO]' : '[CALL]',
+    kind === 'voice' ? '<div class="voice"><i class="play"></i><i class="wave"></i><span>0:0' + (4 + Math.floor(Math.random() * 6)) + '</span></div>'
+    : kind === 'photo' ? '<img class="photo" src="img/' + pics[Math.floor(Math.random() * pics.length)] + '.jpg" alt="Photo">'
     : '<div class="callmsg"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-' + (video ? 'video' : 'call') + '"/></svg></span><div>' + (video ? 'Video call' : 'Voice call') + '<span>No answer</span></div></div>');
-  mirror('say', MEDIA[kind].tag);
-  if (S.muted || S.human) return;
-  bot(t(MEDIA[kind].en, MEDIA[kind].ur));
 }
 $('camBtn').addEventListener('click', function(){ media('photo'); });
 document.querySelector('[aria-label="Attach"]').addEventListener('click', function(){ media('photo'); });
@@ -944,7 +448,7 @@ $('input').addEventListener('input', syncSend);
 msgs.addEventListener('click', function(e){
   var b = e.target.closest('.btns button'); if (!b) return;
   if (b.dataset.act === 'flow') return openFlow();
-  sendUser(b.dataset.say);
+  send(b.dataset.say);
 });
 
 /* ── views ── */
@@ -954,7 +458,7 @@ function back(){ var id = stack.pop(); if (id) $(id).classList.remove('open'); }
 function closeAll(){ while (stack.length) back(); }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener('click', back); });
 document.addEventListener('click', function(e){
-  var ch = e.target.closest('[data-sample]'); if (ch){ closeTips(); closeAll(); sendUser(ch.dataset.sample); return; }
+  var ch = e.target.closest('[data-sample]'); if (ch){ closeTips(); closeAll(); send(ch.dataset.sample); return; }
   if (!e.target.closest('#menu') && !e.target.closest('#moreBtn')) closeMenu();
 });
 
@@ -972,10 +476,7 @@ function renderProfile(){
 
 /* checkout flow */
 function openFlow(){
-  if (!S.order.length) return checkout();
-  if (S.busy) return busyMsg();
   $('fErr').textContent = '';
-  if (S.last && S.last.name && !$('fFirst').value){ $('fFirst').value = S.last.name.split(' ')[0]; $('fLast').value = S.last.name.split(' ').slice(1).join(' '); }
   syncFlow(); $('dim').classList.add('on'); $('flow').classList.add('on');
 }
 function closeFlow(){ $('dim').classList.remove('on'); $('flow').classList.remove('on'); }
@@ -987,13 +488,14 @@ $('dim').addEventListener('click', function(){ closeFlow(); closeTips(); });
 $('flowForm').addEventListener('submit', function(e){
   e.preventDefault();
   var first = $('fFirst').value.trim(), last = $('fLast').value.trim();
-  var f = { type: otype(), name: (first + ' ' + last).trim(), addr: $('fAddr').value.trim(), notes: $('fNotes').value.trim() };
+  var f = { order_type: otype().toLowerCase(), first_name: first, last_name: last, address: otype() === 'Delivery' ? $('fAddr').value.trim() : '', notes: $('fNotes').value.trim() };
   if (!first) return void ($('fErr').textContent = 'Please add your first name.');
   if (!last) return void ($('fErr').textContent = 'Please add your last name.');
-  if (f.type === 'Delivery' && f.addr.length < 6) return void ($('fErr').textContent = 'Please add your delivery address.');
+  if (f.order_type === 'delivery' && f.address.length < 6) return void ($('fErr').textContent = 'Please add your delivery address.');
   closeFlow();
-  row('out', '<div class="flowres"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Checkout details sent</b><br><span style="color:var(--muted)">' + esc(f.type) + ' · ' + esc(f.name) + (f.notes ? ' · ' + esc(f.notes) : '') + '</span></div></div>');
-  placeOrder(f);
+  // what a WhatsApp Flow sends back to the AI when the customer submits the screen
+  send('[FLOW_SUBMITTED] ' + JSON.stringify(f), '<div class="flowres"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Details sent</b><br><span style="color:var(--muted)">' +
+    esc(otype()) + ' · ' + esc(first + ' ' + last) + (f.address ? ' · ' + esc(f.address) : '') + (f.notes ? ' · ' + esc(f.notes) : '') + '</span></div></div>');
 });
 
 /* overflow menu, tips, controls */
@@ -1003,27 +505,19 @@ $('menu').addEventListener('click', function(e){
   var a = e.target.closest('[data-act]'); if (!a) return; closeMenu();
   if (a.dataset.act === 'profile'){ renderProfile(); open('profileView'); }
   if (a.dataset.act === 'tips') openTips();
-  if (a.dataset.act === 'busy') setBusy(!S.busy);
   if (a.dataset.act === 'reset') reset();
 });
 function openTips(){ $('dim').classList.add('on'); $('tips').classList.add('on'); }
 function closeTips(){ $('tips').classList.remove('on'); if (!$('flow').classList.contains('on')) $('dim').classList.remove('on'); }
-function setBusy(on){
-  S.busy = on;
-  $('busyBtn').textContent = (on ? '🔴 Kitchen busy mode: on' : '🔴 Kitchen busy mode: off'); $('busyBtn').setAttribute('aria-pressed', on);
-  $('busyMenu').textContent = 'Kitchen busy mode: ' + (on ? 'on' : 'off');
-  toast(on ? 'Kitchen busy mode on: new orders paused' : 'Kitchen busy mode off');
-}
-function reset(){ S.seq++; var busy = S.busy; S = fresh(); S.busy = busy; S.seq = Date.now(); queue = Promise.resolve(); closeAll(); closeFlow(); closeTips(); intro(); $('fFirst').value = ''; $('fLast').value = ''; $('fAddr').value = ''; $('fNotes').value = ''; $('sub').textContent = 'Business account'; $('sub').className = ''; }
-$('busyBtn').addEventListener('click', function(){ setBusy(!S.busy); });
+function reset(){ S = fresh(); S.seq = Date.now(); closeAll(); closeFlow(); closeTips(); intro(); typing(false); $('fFirst').value = ''; $('fLast').value = ''; $('fAddr').value = ''; $('fNotes').value = ''; $('sub').textContent = 'Business account'; $('sub').className = ''; }
 $('resetBtn').addEventListener('click', reset);
 var chipHtml = SAMPLES.map(function(s){ return '<button class="chip" type="button" data-sample="' + esc(s) + '">' + esc(s) + '</button>'; }).join('');
 $('sideChips').innerHTML = chipHtml; $('tipChips').innerHTML = chipHtml;
 function clock(){ $('sbTime').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); }
 clock(); setInterval(clock, 30000);
 intro(); syncSend();
-if (API.url) api({ action: 'status' }); else $('linkTxt').textContent = '⚪ Not linked to a kitchen screen';
-window.__demo = { S: function(){ return S; }, ITEMS: ITEMS, parseOrder: parseOrder, phone: function(){ return S.phone; } };
+if (API.url) api({ action: 'inbox' }); else $('linkTxt').textContent = '⚪ Not linked to the AI assistant';
+window.__demo = { S: function(){ return S; }, phone: function(){ return S.phone; } };
 })();
 </script>
 </body>
