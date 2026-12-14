@@ -90,6 +90,13 @@ span.av,.who span.av,.intro span.av,.prof span.av,.biz span.av{display:grid;plac
 .meta{float:right;margin:7px -2px -6px 12px;font-size:11px;color:var(--muted);display:inline-flex;gap:3px;align-items:center;line-height:15px}
 .tick{width:16px;height:16px;fill:#8696a0}
 .tick.read{fill:#53bdeb}
+.typingrow .bubble{padding:11px 14px 9px}
+.dots{display:inline-flex;gap:4px;align-items:center;height:16px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:dot 1.3s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.18s}
+.dots i:nth-child(3){animation-delay:.36s}
+@keyframes dot{0%,70%,100%{opacity:.35;transform:none}35%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.7}}
 .btns{display:flex;flex-direction:column;gap:2px;margin-top:2px;width:84%;max-width:300px}
 .btns button{background:#fff;border:0;border-radius:8px;padding:10px 8px;color:#027eb5;font-size:14.4px;font-weight:500;box-shadow:0 1px .5px rgba(11,20,26,.13);display:flex;align-items:center;justify-content:center;gap:6px}
 .btns button svg{width:18px;height:18px;fill:currentColor}
@@ -205,6 +212,7 @@ textarea.inp{resize:none;height:76px}
   <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
   <symbol id="i-store" viewBox="0 0 24 24"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
   <symbol id="i-ticks" viewBox="0 0 24 24"><path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41 6 19l1.41-1.41L1.83 12 .41 13.41z"/></symbol>
 </svg>
 
@@ -345,7 +353,7 @@ function setLink(on){
 
 var S;
 function fresh(){ return { phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), lastSide: '', seq: 0,
-  inboxAfter: 0, waiting: 0, waitSince: 0, human: false, muted: false, lastFlow: null }; }
+  inboxAfter: 0, waiting: 0, waitSince: 0, human: false, muted: false, sent: [], read: 0 }; }
 S = fresh();
 
 /* ── chat rendering ── */
@@ -360,10 +368,16 @@ function row(side, inner, extra){
   var r = document.createElement('div');
   r.className = 'row ' + side + (S.lastSide !== side ? ' tail' : '');
   S.lastSide = side;
-  r.innerHTML = '<div class="bubble">' + inner + '<span class="meta">' + now() + (side === 'out' ? '<svg class="tick" viewBox="0 0 24 24"><use href="#i-ticks"/></svg>' : '') + '</span></div>' + (extra || '');
-  msgs.appendChild(r); scrollDown(); return r;
+  r.innerHTML = '<div class="bubble">' + inner + '<span class="meta">' + now() + (side === 'out' ? '<svg class="tick" viewBox="0 0 24 24" aria-label="Sent"><use href="#i-tick"/></svg>' : '') + '</span></div>' + (extra || '');
+  append(r); return r;
 }
-function note(text){ var d = document.createElement('div'); d.className = 'note'; d.textContent = text; msgs.appendChild(d); S.lastSide = ''; scrollDown(); }
+function note(text){ var d = document.createElement('div'); d.className = 'note'; d.textContent = text; append(d); S.lastSide = ''; }
+function append(el){ msgs.appendChild(el); var t = $('typingRow'); if (t && t !== el) msgs.appendChild(t); scrollDown(); }
+// like WhatsApp: one grey tick sent, two grey ticks delivered, two blue ticks read
+function setTick(t, state){
+  t.innerHTML = '<use href="#' + (state === 'sent' ? 'i-tick' : 'i-ticks') + '"/>';
+  t.classList.toggle('read', state === 'read'); t.setAttribute('aria-label', state[0].toUpperCase() + state.slice(1));
+}
 function buttons(list){
   if (!list || !list.length) return '';
   return '<div class="btns">' + list.map(function(b){
@@ -386,7 +400,15 @@ function show(m){ // one message from the AI, the staff or the kitchen
   if (parts.docs) MENU_PDFS.forEach(function(d){ row('in', docHtml(d)); });
   if (parts.flow) row('in', '<b>✅ Confirm your order</b><br>Last step: add your details and confirm your order.', buttons([{ label: '📝 Add details', act: 'flow', icon: 'i-doc' }]));
 }
-function typing(on){ $('sub').textContent = on ? 'typing…' : 'Business account'; $('sub').className = on ? 'typing' : ''; }
+function typing(on){ // "typing…" under the name and the three dot bubble in the chat
+  $('sub').textContent = on ? 'typing…' : 'Business account'; $('sub').className = on ? 'typing' : '';
+  var t = $('typingRow');
+  if (on && !t){
+    t = document.createElement('div'); t.id = 'typingRow'; t.className = 'row in tail typingrow';
+    t.innerHTML = '<div class="bubble" aria-label="Golden Bowl is typing"><span class="dots"><i></i><i></i><i></i></span></div>';
+    append(t);
+  } else if (!on && t) t.remove();
+}
 function state(r){
   if (typeof r.human === 'boolean') S.human = r.human;
   if (r.muted && !S.muted) toast('🔇 The AI stopped replying after 3 warnings. Tap Restart chat to start over.', 4000);
@@ -402,6 +424,7 @@ function poll(){
     inboxBusy = false;
     if (!r || !r.ok || seq !== S.seq) return;
     state(r);
+    for (; S.read < Math.min(r.received || 0, S.sent.length); S.read++) setTick(S.sent[S.read], 'read');
     (r.messages || []).forEach(function(m){
       S.inboxAfter = Math.max(S.inboxAfter, m.id);
       if (m.sender === 'ai' && S.waiting) S.waiting--;
@@ -416,7 +439,7 @@ function poll(){
       S.waiting = 0;
       note('The assistant did not answer this time. Please try again in a moment.');
     }
-    typing(S.waiting > 0);
+    typing(S.waiting > 0 && S.read >= S.sent.length);   // the AI types only after it has read the message
   });
 }
 (function loop(){ poll(); setTimeout(loop, S.waiting ? 500 : 3000); })();   // quick checks only while a reply is on its way
@@ -425,14 +448,15 @@ function poll(){
 function send(text, html){
   text = String(text || '').trim(); if (!text) return;
   closeAll(); closeMenu();
-  row('out', html || fmt(text));
+  var tick = row('out', html || fmt(text)).querySelector('.tick');
   if (!API.url) return note('This demo is not linked to the AI assistant.');
   var seq = S.seq;
   api({ action: 'ask', message: text.slice(0, 1500) }).then(function(r){
     if (seq !== S.seq) return;
     if (!r || !r.ok) return note(r && r.error === 'TOO_MANY' ? 'Too many messages in a short time. Please wait a little and try again.' : 'The message could not be sent. Please check the internet connection and try again.');
+    setTick(tick, 'delivered'); S.sent.push(tick);
     state(r);
-    if (r.ai){ if (!S.waiting){ S.waitSince = Date.now(); S.slowNoted = false; } S.waiting++; typing(true); setTimeout(poll, 1500); }
+    if (r.ai){ if (!S.waiting){ S.waitSince = Date.now(); S.slowNoted = false; } S.waiting++; setTimeout(poll, 600); }
   });
 }
 $('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) send(v); else media('voice'); });
