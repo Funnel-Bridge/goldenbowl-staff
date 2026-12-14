@@ -28,6 +28,10 @@ svg.i{width:24px;height:24px;fill:currentColor;flex:none}
 .ctl button{border:1px solid rgba(255,255,255,.14);background:#171411;color:#f2ece3;border-radius:10px;padding:9px 14px;font-size:13px}
 .ctl button[aria-pressed="true"]{border-color:#e5534b;color:#ffb3ae}
 .side small{display:block;color:#6f665c;margin-top:26px;font-size:12px}
+.wa-name{display:block;margin:0 0 12px;font-size:13px;color:#b9ad9f}
+.wa-name input{display:block;width:100%;max-width:300px;margin-top:6px;border:1px solid rgba(255,255,255,.14);background:#171411;color:#f2ece3;border-radius:10px;padding:9px 12px;font:inherit}
+.wa-name input:focus{outline:none;border-color:var(--gold)}
+.wa-name span{display:block;margin-top:5px;font-size:12px;color:#6f665c}
 
 /* phone */
 .phone{width:392px;height:min(852px,calc(100vh - 48px));border-radius:48px;padding:11px;background:#1b1916;box-shadow:0 0 0 2px #3b352d,0 40px 90px rgba(0,0,0,.65);flex:none}
@@ -224,6 +228,10 @@ textarea.inp{resize:none;height:76px}
     <h2>Try these</h2>
     <div class="chips" id="sideChips"></div>
     <h2>Demo controls</h2>
+    <label class="wa-name">Customer's WhatsApp name
+      <input id="waName" maxlength="40" autocomplete="off" placeholder="No name on their profile">
+      <span>WhatsApp shares this with the business. Clear it to show a customer with no name.</span>
+    </label>
     <div class="ctl">
       <button type="button" id="resetBtn">↺ Restart chat</button>
     </div>
@@ -287,9 +295,9 @@ textarea.inp{resize:none;height:76px}
             <label><input type="radio" name="otype" value="Delivery" checked> 🛵 Delivery</label>
             <label><input type="radio" name="otype" value="Takeaway"> 🛍️ Takeaway</label>
           </div>
-          <label class="fl" for="fFirst">First name</label>
+          <label class="fl" for="fFirst">First name (optional)</label>
           <input class="inp" id="fFirst" autocomplete="given-name" placeholder="First name">
-          <label class="fl" for="fLast">Last name</label>
+          <label class="fl" for="fLast">Last name (optional)</label>
           <input class="inp" id="fLast" autocomplete="family-name" placeholder="Last name">
           <div id="addrWrap">
             <label class="fl" for="fAddr">Delivery address</label>
@@ -351,6 +359,8 @@ function setLink(on){
   $('linkTxt').textContent = on ? '🟢 Connected to the Golden Bowl AI and the kitchen screen' : '🟠 The AI assistant cannot be reached right now, check the internet connection';
 }
 
+var NAMES = ['Ahmed Raza', 'Ayesha Khan', 'Usman Ali', 'Fatima Noor', 'Hamza Sheikh', 'Sana Malik', 'Bilal Ahmad', 'Hira Aslam'];
+$('waName').value = NAMES[Math.floor(Math.random() * NAMES.length)];
 var S;
 function fresh(){ return { phone: '9200000009' + String(Math.floor(Math.random() * 100)).padStart(2, '0'), lastSide: '', seq: 0,
   inboxAfter: 0, waiting: 0, waitSince: 0, human: false, muted: false, sent: [], read: 0 }; }
@@ -451,7 +461,7 @@ function send(text, html){
   var tick = row('out', html || fmt(text)).querySelector('.tick');
   if (!API.url) return note('This demo is not linked to the AI assistant.');
   var seq = S.seq;
-  api({ action: 'ask', message: text.slice(0, 1500) }).then(function(r){
+  api({ action: 'ask', name: $('waName').value.trim(), message: text.slice(0, 1500) }).then(function(r){
     if (seq !== S.seq) return;
     if (!r || !r.ok) return note(r && r.error === 'TOO_MANY' ? 'Too many messages in a short time. Please wait a little and try again.' : 'The message could not be sent. Please check the internet connection and try again.');
     setTick(tick, 'delivered'); S.sent.push(tick);
@@ -506,6 +516,8 @@ function renderProfile(){
 /* checkout flow */
 function openFlow(){
   $('fErr').textContent = '';
+  var wa = $('waName').value.trim().split(/\s+/);
+  if (!$('fFirst').value && !$('fLast').value && wa[0]){ $('fFirst').value = wa[0]; $('fLast').value = wa.slice(1).join(' '); }
   syncFlow(); $('dim').classList.add('on'); $('flow').classList.add('on');
 }
 function closeFlow(){ $('dim').classList.remove('on'); $('flow').classList.remove('on'); }
@@ -518,13 +530,11 @@ $('flowForm').addEventListener('submit', function(e){
   e.preventDefault();
   var first = $('fFirst').value.trim(), last = $('fLast').value.trim();
   var f = { order_type: otype().toLowerCase(), first_name: first, last_name: last, address: otype() === 'Delivery' ? $('fAddr').value.trim() : '', notes: $('fNotes').value.trim() };
-  if (!first) return void ($('fErr').textContent = 'Please add your first name.');
-  if (!last) return void ($('fErr').textContent = 'Please add your last name.');
   if (f.order_type === 'delivery' && f.address.length < 6) return void ($('fErr').textContent = 'Please add your delivery address.');
   closeFlow();
   // what a WhatsApp Flow sends back to the AI when the customer submits the screen
   send('[FLOW_SUBMITTED] ' + JSON.stringify(f), '<div class="flowres"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Details sent</b><br><span style="color:var(--muted)">' +
-    esc(otype()) + ' · ' + esc(first + ' ' + last) + (f.address ? ' · ' + esc(f.address) : '') + (f.notes ? ' · ' + esc(f.notes) : '') + '</span></div></div>');
+    esc(otype()) + ((first + last) ? ' · ' + esc((first + ' ' + last).trim()) : '') + (f.address ? ' · ' + esc(f.address) : '') + (f.notes ? ' · ' + esc(f.notes) : '') + '</span></div></div>');
 });
 
 /* overflow menu, tips, controls */
