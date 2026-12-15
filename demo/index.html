@@ -179,6 +179,7 @@ span.av,.who span.av,.intro span.av,.prof span.av,.biz span.av{display:grid;plac
 textarea.inp{resize:none;height:76px}
 .ferr{color:#e5534b;font-size:13px;margin-top:6px;min-height:16px}
 .flow .ff{padding:10px 16px 16px;border-top:1px solid var(--line)}
+.flow .ff .big{display:block;width:100%;border:0;border-radius:24px;background:var(--btn);color:#fff;font:600 16px/1.2 inherit;padding:13px;cursor:pointer}
 .flow .ff small{display:block;text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
 
 /* overflow menu, tips, toast */
@@ -307,6 +308,12 @@ textarea.inp{resize:none;height:76px}
           </div>
           <label class="fl" for="fNotes">Notes for the kitchen (optional)</label>
           <input class="inp" id="fNotes" placeholder="For example: less spicy, no onions">
+          <span class="fl">Payment</span>
+          <div class="radios">
+            <label><input type="radio" name="pay" value="cash" checked> 💵 <span id="cashLbl">Cash on delivery</span></label>
+            <label><input type="radio" name="pay" value="online"> 🏦 Online transfer</label>
+          </div>
+          <p class="lead" id="payHint" style="display:none;margin-top:6px">Our bank details come in the chat after you place the order. Please send us a screenshot of the payment there.</p>
           <div class="ferr" id="fErr"></div>
         </form>
         <div class="ff"><button class="big" type="submit" form="flowForm">Place order</button><small>Managed by Golden Bowl</small></div>
@@ -331,7 +338,8 @@ var ADDRESS = 'Green Mall East, W Canal Road, Saeed Colony, Faisalabad';
 // the restaurant's own menus, sent as PDFs like on WhatsApp
 // single files the AI sends with a caption, like WhatsApp media messages
 var FILES = {
-  breakfast: { kind: 'doc', file: 'menus/golden-bowl-breakfast-menu.pdf', name: 'Golden Bowl Breakfast Menu.pdf', info: '2 pages · PDF · 60 KB' },
+  breakfast: { kind: 'doc', file: 'menus/golden-bowl-breakfast-menu.pdf', name: 'Golden Bowl Breakfast Menu.pdf', info: '2 pages · PDF · 35 KB' },
+  bar: { kind: 'doc', file: 'menus/coco-rush-bar-menu.pdf', name: 'Coco Rush Bar Menu.pdf', info: '1 page · PDF · 1.9 MB' },
   discounts: { kind: 'doc', file: 'menus/golden-bowl-card-discounts.pdf', name: 'Golden Bowl Card Discounts.pdf', info: '3 pages · PDF · 439 KB' },
   hbl: { kind: 'img', file: 'media/hbl-40-off.jpg', alt: 'Golden Bowl: flat 40% off on HBL cards, 11 to 20 December' },
   decor: { kind: 'video', file: 'media/golden-bowl-decor.mp4', poster: 'media/golden-bowl-decor-poster.jpg' }
@@ -344,7 +352,9 @@ function fileHtml(f){
 var MENU_PDFS = [
   { file: 'menus/golden-bowl-menu.pdf', name: 'Golden Bowl Menu.pdf', info: '11 pages · PDF · 1.1 MB' },
   { file: 'menus/golden-bowl-signature-menu.pdf', name: 'Golden Bowl Signature Menu.pdf', info: '6 pages · PDF · 494 KB' },
-  { file: 'menus/coco-rush-desserts.pdf', name: 'Coco Rush Desserts.pdf', info: '1 page · PDF · 1.7 MB' }
+  { file: 'menus/coco-rush-desserts.pdf', name: 'Coco Rush Desserts.pdf', info: '1 page · PDF · 1.7 MB' },
+  { file: 'menus/golden-bowl-breakfast-menu.pdf', name: 'Golden Bowl Breakfast Menu.pdf', info: '2 pages · PDF · 35 KB' },
+  { file: 'menus/coco-rush-bar-menu.pdf', name: 'Coco Rush Bar Menu.pdf', info: '1 page · PDF · 1.9 MB' }
 ];
 var SAMPLES = ['Assalam o Alaikum', 'Menu dikha dein', 'What do you recommend?', 'What other chowmein do you have?', '2 special chowmein and 1 corn soup full',
   'Timing kya hai?', 'Do you deliver to Madina Town?', 'Birthday decor for 12 people on Saturday at 7 pm', 'Where is my order?', 'I want a pizza'];
@@ -412,9 +422,9 @@ function docHtml(m){ return '<a class="doc" href="' + m.file + '" target="_blank
 var MENU_BTNS = [{ label: '🍽️ Order Food' }, { label: '⭐ Best Sellers' }, { label: '📍 Hours & Address' }];
 var MORE_BTNS = [{ label: '✅ Confirm order' }, { label: '➕ Add more' }];
 // the AI's markers arrive as the same short notes the staff chat shows; here they become what WhatsApp shows
-var NOTES = { '(sent the main menu buttons)': 'menu', '(sent Confirm order / Add more buttons)': 'more', '(sent the 3 menu PDFs)': 'docs',
+var NOTES = { '(sent the main menu buttons)': 'menu', '(sent Confirm order / Add more buttons)': 'more', '(sent the 5 menu PDFs)': 'docs', '(sent the 3 menu PDFs)': 'docs',
               '(sent the checkout screen)': 'flow', '(sent the menu list)': '', '(sent the catalog)': '',
-              '(sent the breakfast menu PDF)': 'breakfast', '(sent the card discounts PDF)': 'discounts',
+              '(sent the breakfast menu PDF)': 'breakfast', '(sent the bar menu PDF)': 'bar', '(sent the card discounts PDF)': 'discounts',
               '(sent the HBL offer picture)': 'hbl', '(sent the decor video)': 'decor' };
 function show(m){ // one message from the AI, the staff or the kitchen
   var body = String(m.body || ''), parts = {};
@@ -540,19 +550,24 @@ function openFlow(){
 }
 function closeFlow(){ $('dim').classList.remove('on'); $('flow').classList.remove('on'); }
 function otype(){ return document.querySelector('input[name="otype"]:checked').value; }
-function syncFlow(){ $('addrWrap').style.display = otype() === 'Delivery' ? '' : 'none'; }
-document.querySelectorAll('input[name="otype"]').forEach(function(r){ r.addEventListener('change', syncFlow); });
+function pay(){ return document.querySelector('input[name="pay"]:checked').value; }
+function syncFlow(){
+  $('addrWrap').style.display = otype() === 'Delivery' ? '' : 'none';
+  $('cashLbl').textContent = otype() === 'Delivery' ? 'Cash on delivery' : 'Cash at pickup';
+  $('payHint').style.display = pay() === 'online' ? '' : 'none';
+}
+document.querySelectorAll('input[name="otype"], input[name="pay"]').forEach(function(r){ r.addEventListener('change', syncFlow); });
 $('flowClose').addEventListener('click', closeFlow);
 $('dim').addEventListener('click', function(){ closeFlow(); closeTips(); });
 $('flowForm').addEventListener('submit', function(e){
   e.preventDefault();
   var first = $('fFirst').value.trim(), last = $('fLast').value.trim();
-  var f = { order_type: otype().toLowerCase(), first_name: first, last_name: last, address: otype() === 'Delivery' ? $('fAddr').value.trim() : '', notes: $('fNotes').value.trim() };
+  var f = { order_type: otype().toLowerCase(), first_name: first, last_name: last, address: otype() === 'Delivery' ? $('fAddr').value.trim() : '', notes: $('fNotes').value.trim(), payment: pay() };
   if (f.order_type === 'delivery' && f.address.length < 6) return void ($('fErr').textContent = 'Please add your delivery address.');
   closeFlow();
   // what a WhatsApp Flow sends back to the AI when the customer submits the screen
   send('[FLOW_SUBMITTED] ' + JSON.stringify(f), '<div class="flowres"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Details sent</b><br><span style="color:var(--muted)">' +
-    esc(otype()) + ((first + last) ? ' · ' + esc((first + ' ' + last).trim()) : '') + (f.address ? ' · ' + esc(f.address) : '') + (f.notes ? ' · ' + esc(f.notes) : '') + '</span></div></div>');
+    esc(otype()) + ((first + last) ? ' · ' + esc((first + ' ' + last).trim()) : '') + (f.address ? ' · ' + esc(f.address) : '') + (f.notes ? ' · ' + esc(f.notes) : '') + ' · ' + (f.payment === 'online' ? 'Online transfer' : $('cashLbl').textContent) + '</span></div></div>');
 });
 
 /* overflow menu, tips, controls */
@@ -566,7 +581,7 @@ $('menu').addEventListener('click', function(e){
 });
 function openTips(){ $('dim').classList.add('on'); $('tips').classList.add('on'); }
 function closeTips(){ $('tips').classList.remove('on'); if (!$('flow').classList.contains('on')) $('dim').classList.remove('on'); }
-function reset(){ S = fresh(); S.seq = Date.now(); closeAll(); closeFlow(); closeTips(); intro(); typing(false); $('fFirst').value = ''; $('fLast').value = ''; $('fAddr').value = ''; $('fNotes').value = ''; $('sub').textContent = 'Business account'; $('sub').className = ''; }
+function reset(){ S = fresh(); S.seq = Date.now(); closeAll(); closeFlow(); closeTips(); intro(); typing(false); $('fFirst').value = ''; $('fLast').value = ''; $('fAddr').value = ''; $('fNotes').value = ''; document.querySelector('input[name="pay"][value="cash"]').checked = true; $('sub').textContent = 'Business account'; $('sub').className = ''; }
 $('resetBtn').addEventListener('click', reset);
 var chipHtml = SAMPLES.map(function(s){ return '<button class="chip" type="button" data-sample="' + esc(s) + '">' + esc(s) + '</button>'; }).join('');
 $('sideChips').innerHTML = chipHtml; $('tipChips').innerHTML = chipHtml;

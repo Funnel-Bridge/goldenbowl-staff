@@ -492,7 +492,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
     <div class="ed-quick" id="edQuick"></div>
     <div class="ed-panel" id="edTaxForm">
       <div class="row"><input id="edTName" placeholder="Name, e.g. GST" maxlength="40"><input id="edTRate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="How much" style="flex:0 1 120px">
-        <select id="edTKind"><option value="percent">% of bill</option><option value="fixed">Rs fixed</option></select></div>
+        <select id="edTKind"><option value="percent">% of bill</option><option value="fixed">Rs fixed</option><option value="discount">% off (discount)</option></select></div>
       <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" type="button" id="edTCancel">Cancel</button><button class="btn btn-ok" type="button" id="edTAdd">Add</button></div>
     </div>
     <div class="ed-sum">
@@ -551,7 +551,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
   var CFG = window.FB_CONFIG || {};
   var RID = 'golden_bowl';
   var RESTAURANT = 'Golden Bowl';
-  var COLS = 'id,order_no,business_day,created_at,customer_name,wa_phone,contact_phone,order_type,address,items,subtotal,notes,status,eta,reject_reason,decided_at,decided_by_email,edited_at,wa_status,final_total,staff_note,lines,taxes,adjustment,quoted_total,staff_edited_at,staff_edited_by,is_demo';
+  var COLS = 'id,order_no,business_day,created_at,customer_name,wa_phone,contact_phone,order_type,address,items,subtotal,notes,status,eta,reject_reason,decided_at,decided_by_email,edited_at,wa_status,final_total,staff_note,lines,taxes,adjustment,quoted_total,staff_edited_at,staff_edited_by,is_demo,payment,payment_proof_at';
   var ETAS = ['15 min','20 min','30 min','45 min','1 hour','1.5 hours'];
   var REASONS = ['Item not available','Kitchen is too busy','Outside our delivery area','Restaurant is closing','Other reason'];
   var POLL_MS = 10000;
@@ -561,7 +561,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function money(n){ return 'Rs ' + Number(n || 0).toLocaleString('en-US'); }
+  function money(n){ n = Number(n || 0); return (n < 0 ? '-Rs ' : 'Rs ') + Math.abs(n).toLocaleString('en-US'); }
   function digits(s){ return String(s || '').replace(/\D/g, ''); }
 
   function timeLabel(iso){
@@ -576,7 +576,8 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       finalTotal: r.final_total == null ? null : Number(r.final_total), staffNote: r.staff_note || '',
       lines: Array.isArray(r.lines) ? r.lines : null, taxes: Array.isArray(r.taxes) ? r.taxes : [],
       adjustment: Number(r.adjustment || 0), quotedTotal: r.quoted_total == null ? null : Number(r.quoted_total),
-      staffEditedAt: timeLabel(r.staff_edited_at), staffEditedBy: r.staff_edited_by || '', isDemo: !!r.is_demo };
+      staffEditedAt: timeLabel(r.staff_edited_at), staffEditedBy: r.staff_edited_by || '', isDemo: !!r.is_demo,
+      payment: r.payment || '', proofAt: timeLabel(r.payment_proof_at) };
   }
   function mapQuery(q){
     return { dbId: q.id, id: q.query_no, time: timeLabel(q.created_at), name: q.customer_name, phone: q.wa_phone, inquiry: q.inquiry };
@@ -988,7 +989,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
         '<span class="badge st-' + x.status + '">' + x.status + '</span></div></div>' +
       '<div class="c-body">' +
         '<div class="c-cust"><div class="c-name">' + esc(x.name) + '</div><div class="c-time">' + esc(x.time) + ' · ' + timeAgo(x.createdAt) + '</div></div>' +
-        '<div class="c-links">' + links + '</div>' + addr +
+        '<div class="c-links">' + links + '</div>' + addr + payHtml(x) +
         '<ul class="items">' + items + '</ul>' +
         (x.notes ? '<div class="notes">📝 ' + esc(x.notes) + '</div>' : '') +
         totalsHtml(x) +
@@ -1092,7 +1093,17 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
     return lines;
   }
   function taxLabel(t){ return t.kind === 'fixed' ? t.name : t.name + ' (' + Number(t.rate) + '%)'; }
-  function taxAmount(t, sub){ return t.kind === 'fixed' ? Math.round(Number(t.rate)) : Math.round(sub * Number(t.rate) / 100); }
+  // a discount comes off the subtotal first; percentage taxes are charged on what is left (same as the database)
+  function taxAmount(t, sub, off){
+    if (t.kind === 'fixed') return Math.round(Number(t.rate));
+    if (t.kind === 'discount') return -Math.round(sub * Number(t.rate) / 100);
+    return Math.round((sub - (off || 0)) * Number(t.rate) / 100);
+  }
+  function payHtml(x){
+    if (!x.payment) return '';
+    if (x.payment !== 'Online transfer') return '<div class="c-addr">💵 ' + esc(x.payment) + '</div>';
+    return '<div class="c-addr">🏦 Online transfer · ' + (x.proofAt ? '✅ Screenshot received ' + esc(x.proofAt) + ', check it in the chat' : '⏳ Waiting for the payment screenshot') + '</div>';
+  }
   function edSubtotal(){
     var e = state.ed;
     if (!e.linesDirty) return Number(e.order.total);
@@ -1100,7 +1111,8 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
   }
   function edTotals(){
     var e = state.ed, sub = edSubtotal();
-    var taxes = e.taxes.map(function(t){ return { label: taxLabel(t), amount: taxAmount(t, sub) }; });
+    var off = e.taxes.reduce(function(a, t){ return a + (t.kind === 'discount' ? Math.round(sub * Number(t.rate) / 100) : 0); }, 0);
+    var taxes = e.taxes.map(function(t){ return { label: taxLabel(t), amount: taxAmount(t, sub, off) }; });
     var auto = sub + taxes.reduce(function(a, t){ return a + t.amount; }, 0);
     return { sub: sub, taxes: taxes, auto: auto, total: e.override != null ? e.override : auto };
   }
@@ -1407,6 +1419,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       if (o.adjustment < 0) money2 += '<div>Discount: ' + money(-o.adjustment) + '</div>';
       if (o.adjustment > 0) money2 += '<div>Extra charge: ' + money(o.adjustment) + '</div>';
     }
+    if (o.payment) money2 += '<div>Payment: ' + esc(o.payment) + (o.payment === 'Online transfer' ? (o.proofAt ? ' (screenshot received)' : ' (screenshot pending)') : '') + '</div>';
     $('printArea').innerHTML = '<h2>' + esc(RESTAURANT) + '</h2><div class="c">Order #' + o.id + ' · ' + esc(o.time) + '</div><hr>' +
       '<div><b>' + esc(o.name) + '</b><br>' + esc(prettyPhone(digits(o.phone))) + '</div>' +
       '<div>' + (o.type === 'Takeaway' ? 'TAKEAWAY' : 'DELIVERY<br>' + esc(o.address)) + '</div><hr>' +
@@ -1483,7 +1496,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       var tn = $('edTName').value.trim(), tr = Number($('edTRate').value), tk = $('edTKind').value;
       if (!tn){ toast('Give the tax a name, for example GST'); return; }
       if (!isFinite(tr) || tr <= 0){ toast('Type how much ' + tn + ' is'); return; }
-      if (tk === 'percent' && tr > 100){ toast('A percentage cannot be more than 100'); return; }
+      if (tk !== 'fixed' && tr > 100){ toast('A percentage cannot be more than 100'); return; }
       state.ed.taxes.push({ name: tn, kind: tk, rate: tk === 'fixed' ? Math.round(tr) : Math.round(tr * 100) / 100 });
       state.ed.taxesDirty = true;
       $('edTaxForm').classList.remove('show'); renderTaxes(); renderEditorMoney(false);

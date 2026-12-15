@@ -468,7 +468,7 @@ td .itm-more{color:var(--muted);font-size:12px}
   }
 
   function charged(o){ return o.final_total != null ? o.final_total : (o.subtotal || 0); }
-  function taxOf(o){ return (o.taxes || []).reduce(function(a, t){ return a + Number(t.amount || 0); }, 0); }
+  function taxOf(o){ return (o.taxes || []).reduce(function(a, t){ return a + (t.kind === 'discount' ? 0 : Number(t.amount || 0)); }, 0); }
   // Small line under the total: tax included, and the first quote when the kitchen changed the bill.
   function totalNote(o){
     var h = '', tax = taxOf(o);
