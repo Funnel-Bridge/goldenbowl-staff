@@ -268,6 +268,7 @@ textarea.inp{resize:none;height:76px}
             <input id="input" type="text" placeholder="Message" enterkeyhint="send" aria-label="Message">
             <button class="fb" type="button" aria-label="Attach" style="transform:rotate(-45deg)"><svg class="i"><use href="#i-clip"/></svg></button>
             <button class="fb" type="button" aria-label="Camera" id="camBtn"><svg class="i"><use href="#i-cam"/></svg></button>
+            <input type="file" id="picIn" accept="image/*" hidden>
           </div>
           <button class="send" type="submit" aria-label="Send" id="sendBtn"><svg class="i" id="sendIcon"><use href="#i-mic"/></svg></button>
         </form>
@@ -328,18 +329,15 @@ textarea.inp{resize:none;height:76px}
 (function(){
 'use strict';
 var API = {"url": "https://vfkogzspocwpgsyhyayv.supabase.co", "key": "sb_publishable_OYIyxRX_BxJyrKStyaVsXQ_J018r7el"};
-var PHOTOS = {
-  'Golden Bowl Special Chowmein': 'special-chowmein', 'Beef Chilli Dry': 'beef-chilli-dry', 'Sweet and Sour Chicken': 'sweet-sour-chicken',
-  'Chicken Platter': 'chicken-platter', 'Beef Platter': 'beef-platter', 'Egg Fried Rice': 'egg-fried-rice', 'Dynamite Shrimps': 'dynamite-shrimps',
-  'Crunchy Maki': 'crunchy-maki', 'French Fries': 'french-fries', 'Coco Rush Special Pasta': 'special-pasta',
-  'Mushroom Steak White': 'mushroom-steak-white', 'Moroccan Chicken Steak': 'moroccan-steak'
-};
 var ADDRESS = 'Green Mall East, W Canal Road, Saeed Colony, Faisalabad';
 // the restaurant's own menus, sent as PDFs like on WhatsApp
 // single files the AI sends with a caption, like WhatsApp media messages
 var FILES = {
   breakfast: { kind: 'doc', file: 'menus/golden-bowl-breakfast-menu.pdf', name: 'Golden Bowl Breakfast Menu.pdf', info: '2 pages · PDF · 35 KB' },
   bar: { kind: 'doc', file: 'menus/coco-rush-bar-menu.pdf', name: 'Coco Rush Bar Menu.pdf', info: '1 page · PDF · 1.9 MB' },
+  mainmenu: { kind: 'doc', file: 'menus/golden-bowl-menu.pdf', name: 'Golden Bowl Menu.pdf', info: '11 pages · PDF · 1.1 MB' },
+  signature: { kind: 'doc', file: 'menus/golden-bowl-signature-menu.pdf', name: 'Golden Bowl Signature Menu.pdf', info: '6 pages · PDF · 494 KB' },
+  desserts: { kind: 'doc', file: 'menus/coco-rush-desserts.pdf', name: 'Coco Rush Desserts.pdf', info: '1 page · PDF · 1.7 MB' },
   discounts: { kind: 'doc', file: 'menus/golden-bowl-card-discounts.pdf', name: 'Golden Bowl Card Discounts.pdf', info: '3 pages · PDF · 439 KB' },
   hbl: { kind: 'img', file: 'media/hbl-40-off.jpg', alt: 'Golden Bowl: flat 40% off on HBL cards, 11 to 20 December' },
   decor: { kind: 'video', file: 'media/golden-bowl-decor.mp4', poster: 'media/golden-bowl-decor-poster.jpg' }
@@ -424,7 +422,8 @@ var MORE_BTNS = [{ label: '✅ Confirm order' }, { label: '➕ Add more' }];
 // the AI's markers arrive as the same short notes the staff chat shows; here they become what WhatsApp shows
 var NOTES = { '(sent the main menu buttons)': 'menu', '(sent Confirm order / Add more buttons)': 'more', '(sent the 5 menu PDFs)': 'docs', '(sent the 3 menu PDFs)': 'docs',
               '(sent the checkout screen)': 'flow', '(sent the menu list)': '', '(sent the catalog)': '',
-              '(sent the breakfast menu PDF)': 'breakfast', '(sent the bar menu PDF)': 'bar', '(sent the card discounts PDF)': 'discounts',
+              '(sent the breakfast menu PDF)': 'breakfast', '(sent the bar menu PDF)': 'bar', '(sent the Golden Bowl menu PDF)': 'mainmenu',
+              '(sent the signature menu PDF)': 'signature', '(sent the desserts menu PDF)': 'desserts', '(sent the card discounts PDF)': 'discounts',
               '(sent the HBL offer picture)': 'hbl', '(sent the decor video)': 'decor' };
 function show(m){ // one message from the AI, the staff or the kitchen
   var body = String(m.body || ''), parts = {};
@@ -483,13 +482,13 @@ function poll(){
 (function loop(){ poll(); setTimeout(loop, S.waiting ? 500 : 3000); })();   // quick checks only while a reply is on its way
 
 /* ── sending: what the customer types, taps or sends goes to the AI ── */
-function send(text, html){
+function send(text, html, image){
   text = String(text || '').trim(); if (!text) return;
   closeAll(); closeMenu();
   var tick = row('out', html || fmt(text)).querySelector('.tick');
   if (!API.url) return note('This demo is not linked to the AI assistant.');
   var seq = S.seq;
-  api({ action: 'ask', name: $('waName').value.trim(), message: text.slice(0, 1500) }).then(function(r){
+  api({ action: 'ask', name: $('waName').value.trim(), message: text.slice(0, 1500), image: image || undefined }).then(function(r){
     if (seq !== S.seq) return;
     if (!r || !r.ok) return note(r && r.error === 'TOO_MANY' ? 'Too many messages in a short time. Please wait a little and try again.' : 'The message could not be sent. Please check the internet connection and try again.');
     setTick(tick, 'delivered'); S.sent.push(tick);
@@ -500,14 +499,28 @@ function send(text, html){
 $('composer').addEventListener('submit', function(e){ e.preventDefault(); var v = $('input').value; $('input').value = ''; syncSend(); if (v.trim()) send(v); else media('voice'); });
 // voice notes, photos and calls reach the AI as [VOICE NOTE], [PHOTO] and [CALL], like on WhatsApp
 function media(kind, video){
-  var pics = Object.keys(PHOTOS).map(function(k){ return PHOTOS[k]; });
-  send(kind === 'voice' ? '[VOICE NOTE]' : kind === 'photo' ? '[PHOTO]' : '[CALL]',
+  send(kind === 'voice' ? '[VOICE NOTE]' : '[CALL]',
     kind === 'voice' ? '<div class="voice"><i class="play"></i><i class="wave"></i><span>0:0' + (4 + Math.floor(Math.random() * 6)) + '</span></div>'
-    : kind === 'photo' ? '<img class="photo" src="img/' + pics[Math.floor(Math.random() * pics.length)] + '.jpg" alt="Photo">'
     : '<div class="callmsg"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-' + (video ? 'video' : 'call') + '"/></svg></span><div>' + (video ? 'Video call' : 'Voice call') + '<span>No answer</span></div></div>');
 }
-$('camBtn').addEventListener('click', function(){ media('photo'); });
-document.querySelector('[aria-label="Attach"]').addEventListener('click', function(){ media('photo'); });
+// a real picture (a payment screenshot or anything else): made smaller here, then the staff see it in their chat
+function sendPicture(file){
+  if (!file || !/^image\//.test(file.type)) return note('Please choose a picture.');
+  var img = new Image(), url = URL.createObjectURL(file);
+  img.onload = function(){
+    var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    var data = c.toDataURL('image/jpeg', 0.8);
+    if (data.length > 1900000) data = c.toDataURL('image/jpeg', 0.5);
+    send('[PHOTO]', '<img class="photo" src="' + data + '" alt="Your picture">', data);
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); note('That picture could not be opened. Please try another one.'); };
+  img.src = url;
+}
+$('picIn').addEventListener('change', function(){ var f = this.files[0]; this.value = ''; sendPicture(f); });
+$('camBtn').addEventListener('click', function(){ $('picIn').click(); });
+document.querySelector('[aria-label="Attach"]').addEventListener('click', function(){ $('picIn').click(); });
 document.querySelector('[aria-label="Call"]').addEventListener('click', function(){ media('call'); });
 document.querySelector('[aria-label="Video call"]').addEventListener('click', function(){ media('call', true); });
 function syncSend(){ $('sendIcon').innerHTML = '<use href="#' + ($('input').value.trim() ? 'i-send' : 'i-mic') + '"/>'; $('camBtn').style.display = $('input').value.trim() ? 'none' : ''; }

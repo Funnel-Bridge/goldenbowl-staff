@@ -177,6 +177,16 @@ header,section,nav,main,.foot{position:relative;z-index:1}
 .chat-input{display:flex;gap:8px;align-items:flex-end}
 .chat-input textarea{flex:1;min-height:48px;max-height:140px}
 .chat-input .btn{flex:0 0 auto;padding:13px 18px}
+.chat-input .btn.files{padding:13px 14px}
+.chat-files{display:none;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chat-files.on{display:flex}
+.chat-files button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chat-files button:hover{border-color:var(--accent)}
+.msg-imgbtn{display:block;padding:0;margin:2px 0 0;border:0;background:none;cursor:zoom-in}
+.msg-imgbtn img{display:block;max-width:220px;max-height:260px;min-width:120px;min-height:90px;border-radius:10px;background:var(--line);object-fit:cover}
+.img-view{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.88);border:0;padding:16px;cursor:zoom-out}
+.img-view.on{display:flex}
+.img-view img{max-width:96vw;max-height:92vh;border-radius:8px}
 .chat-list{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
 .chat-row{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);color:var(--text);font:inherit}
 .chat-row.human{border-color:var(--accent)}
@@ -540,11 +550,14 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   <div class="chat-mode" id="chMode"></div>
   <div class="chat-warn" id="chWarn"></div>
   <div class="chat-log" id="chLog"></div>
+  <div class="chat-files" id="chFiles" aria-label="Send a file"></div>
   <div class="chat-input">
+    <button class="btn btn-ghost files" id="chFilesBtn" type="button" title="Send a menu or file" aria-label="Send a menu or file" hidden>📎</button>
     <textarea id="chText" rows="2" maxlength="1000" placeholder="Type a message to the customer…"></textarea>
     <button class="btn btn-ok" id="chSend" type="button">Send</button>
   </div>
 </div>
+<button class="img-view" id="imgView" type="button" aria-label="Close the picture"><img alt="Picture from the customer"></button>
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
@@ -557,7 +570,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   var ETAS = ['15 min','20 min','30 min','45 min','1 hour','1.5 hours'];
   var REASONS = ['Item not available','Kitchen is too busy','Outside our delivery area','Restaurant is closing','Other reason'];
   var POLL_MS = 10000;
-  var state = { orders: [], queries: [], tab: 'PENDING', type: 'ALL', known: null, soundOn: false, busy: false, again: false, waConnected: false, current: null, reason: '', info: null, stamp: '', running: false, ordering: { open: true }, chats: [], chat: null, unreadTotal: null };
+  var state = { orders: [], queries: [], tab: 'PENDING', type: 'ALL', known: null, soundOn: false, busy: false, again: false, waConnected: false, current: null, reason: '', info: null, stamp: '', running: false, ordering: { open: true }, chats: [], chat: null, unreadTotal: null, media: {} };
   var sb = null, channel = null, pollTimer = null, infoTimer = null;
   var audioCtx = null, chimeTimer = null;
 
@@ -1315,6 +1328,11 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     $('chName').textContent = state.chat.name;
     $('chSub').textContent = /^920000000/.test(phone) ? '🧪 Demo customer' : prettyPhone(phone);
     $('chMode').innerHTML = ''; $('chWarn').textContent = ''; $('chText').value = '';
+    var files = (state.info && state.info.files) || [];
+    $('chFilesBtn').hidden = !files.length; $('chFiles').classList.remove('on');
+    $('chFiles').innerHTML = files.map(function(f){
+      return '<button type="button" data-sendfile="' + esc(f.key) + '">' + (f.kind === 'image' ? '🖼️ ' : f.kind === 'video' ? '🎬 ' : '📄 ') + esc(f.label) + '</button>';
+    }).join('');
     $('chLog').innerHTML = '<div class="msg-note">Loading chat…</div>';
     openSheet('chatSheet');
     loadChat(true);
@@ -1323,7 +1341,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     var c = state.chat; if (!c) return;
     var phone = c.phone;
     Promise.all([
-      sb.from('messages').select('id,sender,body,staff_email,order_id,wa_status,created_at')
+      sb.from('messages').select('id,sender,body,staff_email,order_id,wa_status,created_at,media_id')
         .eq('restaurant_id', RID).eq('wa_phone', phone).order('id', { ascending: false }).limit(120),
       sb.from('chats').select('customer_name,human_mode,human_by_email,human_until,last_inbound_at,unread,warnings,muted_at')
         .eq('restaurant_id', RID).eq('wa_phone', phone).maybeSingle()
@@ -1359,6 +1377,21 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     log.innerHTML = c.msgs.length ? c.msgs.map(msgHtml).join('')
       : '<div class="msg-note">No messages yet. Type below to message the customer on WhatsApp.</div>';
     if (scroll || atBottom) log.scrollTop = log.scrollHeight;
+    loadMedia();
+  }
+  // customer pictures load separately (they are large) and are kept for the session
+  function loadMedia(){
+    var want = [];
+    document.querySelectorAll('#chLog img[data-media]').forEach(function(img){
+      var id = img.dataset.media;
+      if (state.media[id]) img.src = state.media[id]; else if (want.indexOf(id) < 0) want.push(id);
+    });
+    if (!want.length) return;
+    sb.from('chat_media').select('id,data_url').in('id', want).then(function(res){
+      if (res.error) return;
+      (res.data || []).forEach(function(m){ state.media[m.id] = m.data_url; });
+      document.querySelectorAll('#chLog img[data-media]').forEach(function(img){ if (state.media[img.dataset.media]) img.src = state.media[img.dataset.media]; });
+    });
   }
   function deliveryText(st){
     if (st === 'SENT') return '✓ Delivered';
@@ -1381,7 +1414,8 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       var o = state.orders.filter(function(x){ return x.dbId === m.order_id; })[0];
       if (o) st = deliveryText(o.waStatus);
     }
-    return '<div class="msg ' + m.sender + '"><span class="who">' + who + ' · ' + esc(t) + '</span>' + esc(m.body) +
+    var pic = m.media_id ? '<button class="msg-imgbtn" type="button" data-media="' + m.media_id + '" title="Open the picture"><img data-media="' + m.media_id + '" alt="Picture from the customer"></button>' : '';
+    return '<div class="msg ' + m.sender + '"><span class="who">' + who + ' · ' + esc(t) + '</span>' + pic + (pic && /^\[(PHOTO|DOCUMENT)\]$/.test(m.body) ? '' : esc(m.body)) +
       (st ? '<span class="st">' + esc(st) + '</span>' : '') + '</div>';
   }
   function sendChat(){
@@ -1394,6 +1428,19 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       var r = res.data;
       if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not send'), 5000); return; }
       $('chText').value = '';
+      if (!r.sent) toast('⚠️ Saved, but not sent: ' + (r.sendError || 'WhatsApp not connected'), 5000);
+      loadChat(false); refresh();
+    }).catch(function(err){ btn.disabled = false; toast('⚠️ ' + errText(err), 5000); });
+  }
+  function sendFile(key, btn){
+    var c = state.chat; if (!c) return;
+    btn.disabled = true;
+    sb.rpc('chat_send_file', { p_restaurant: RID, p_phone: c.phone, p_key: key }).then(function(res){
+      btn.disabled = false;
+      if (res.error) throw res.error;
+      var r = res.data;
+      if (!r || !r.ok){ toast('⚠️ ' + ((r && r.error) || 'Could not send'), 5000); return; }
+      $('chFiles').classList.remove('on');
       if (!r.sent) toast('⚠️ Saved, but not sent: ' + (r.sendError || 'WhatsApp not connected'), 5000);
       loadChat(false); refresh();
     }).catch(function(err){ btn.disabled = false; toast('⚠️ ' + errText(err), 5000); });
@@ -1439,6 +1486,10 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     if (t.dataset.chat) return openChat(t.dataset.chat, t.dataset.name);
     if (t.dataset.chatmode) return setChatMode(t.dataset.chatmode === 'on');
     if (t.id === 'chSend') return sendChat();
+    if (t.id === 'chFilesBtn') return $('chFiles').classList.toggle('on');
+    if (t.dataset.sendfile) return sendFile(t.dataset.sendfile, t);
+    if (t.dataset.media && state.media[t.dataset.media]){ $('imgView').querySelector('img').src = state.media[t.dataset.media]; return $('imgView').classList.add('on'); }
+    if (t.id === 'imgView') return t.classList.remove('on');
     if (t.dataset.tab){
       state.tab = t.dataset.tab;
       document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b === t); });
@@ -1560,7 +1611,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   $('signOutBtn').addEventListener('click', function(){ if (confirmSignOut()) signOut(); });
   $('loginForm').addEventListener('submit', signIn);
   function confirmSignOut(){ return window.FB_SKIP_CONFIRM || window.confirm('Sign out of the kitchen dashboard?'); }
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheets(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ if ($('imgView').classList.contains('on')) return $('imgView').classList.remove('on'); closeSheets(); } });
 
   function tickClock(){
     $('clock').textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit' });
