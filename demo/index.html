@@ -566,7 +566,7 @@ function otype(){ return document.querySelector('input[name="otype"]:checked').v
 function pay(){ return document.querySelector('input[name="pay"]:checked').value; }
 function syncFlow(){
   $('addrWrap').style.display = otype() === 'Delivery' ? '' : 'none';
-  $('cashLbl').textContent = otype() === 'Delivery' ? 'Cash on delivery' : 'Cash at pickup';
+  $('cashLbl').textContent = otype() === 'Delivery' ? 'Cash on delivery' : 'Cash or card at pickup';
   $('payHint').style.display = pay() === 'online' ? '' : 'none';
 }
 document.querySelectorAll('input[name="otype"], input[name="pay"]').forEach(function(r){ r.addEventListener('change', syncFlow); });

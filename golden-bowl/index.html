@@ -179,6 +179,8 @@ header,section,nav,main,.foot{position:relative;z-index:1}
 .chat-input .btn{flex:0 0 auto;padding:13px 18px}
 .chat-input .btn.files{padding:13px 14px}
 .chat-files{display:none;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.paycheck{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;font-size:14px;line-height:1.35;cursor:pointer}
+.paycheck input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
 .chat-files.on{display:flex}
 .chat-files button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
 .chat-files button:hover{border-color:var(--accent)}
@@ -514,7 +516,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
     <label class="field order-note" id="apNoteWrap">Note to customer (optional)<textarea id="apNote" rows="2" maxlength="300" placeholder="e.g. Coke is finished, we are sending Sprite"></textarea></label>
   </div>
   <div class="os-foot">
-    <div id="apFootApprove"><div class="os-label" style="margin:0 0 8px"><span id="apEtaLabel">Ready in</span></div><div class="eta-grid" id="etaGrid"></div></div>
+    <div id="apFootApprove"><label class="paycheck" id="apPayWrap" hidden><input type="checkbox" id="apPayOk"><span id="apPayText"></span></label><div class="os-label" style="margin:0 0 8px"><span id="apEtaLabel">Ready in</span></div><div class="eta-grid" id="etaGrid"></div></div>
     <div id="apFootEdit" class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-ok" type="button" id="edSave">💾 Save changes</button></div>
   </div>
 </div>
@@ -1107,9 +1109,11 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
   }
   function taxLabel(t){ return t.kind === 'fixed' ? t.name : t.name + ' (' + Number(t.rate) + '%)'; }
   // a discount comes off the subtotal first; percentage taxes are charged on what is left (same as the database)
-  function taxAmount(t, sub, off){
+  // base: what the % discount applies to; sub: the whole subtotal the tax is charged on (after the discount)
+  function taxAmount(t, base, off, sub){
+    if (sub == null) sub = base;
     if (t.kind === 'fixed') return Math.round(Number(t.rate));
-    if (t.kind === 'discount') return -Math.round(sub * Number(t.rate) / 100);
+    if (t.kind === 'discount') return -Math.round(Math.max(0, base) * Number(t.rate) / 100);
     return Math.round((sub - (off || 0)) * Number(t.rate) / 100);
   }
   function payHtml(x){
@@ -1124,8 +1128,17 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
   }
   function edTotals(){
     var e = state.ed, sub = edSubtotal();
-    var off = e.taxes.reduce(function(a, t){ return a + (t.kind === 'discount' ? Math.round(sub * Number(t.rate) / 100) : 0); }, 0);
-    var taxes = e.taxes.map(function(t){ return { label: taxLabel(t), amount: taxAmount(t, sub, off) }; });
+    if (!e.linesDirty && !e.taxesDirty){
+      // nothing changed: show the bill exactly as it was saved
+      var kept = (e.order.taxes || []).map(function(t){ return { label: t.label || taxLabel(t), amount: Number(t.amount) || 0 }; });
+      var keptAuto = sub + kept.reduce(function(a, t){ return a + t.amount; }, 0);
+      return { sub: sub, taxes: kept, auto: keptAuto, total: e.override != null ? e.override : keptAuto };
+    }
+    // drinks and breakfast get no % discount (the database works it out the same way)
+    var nd = (state.info && state.info.noDiscount) || [];
+    var base = sub - e.lines.reduce(function(a, l){ return a + (nd.indexOf(String(l.name).toLowerCase()) >= 0 ? l.qty * (l.price || 0) : 0); }, 0);
+    var off = e.taxes.reduce(function(a, t){ return a + (t.kind === 'discount' ? Math.round(Math.max(0, base) * Number(t.rate) / 100) : 0); }, 0);
+    var taxes = e.taxes.map(function(t){ return { label: taxLabel(t), amount: taxAmount(t, base, off, sub) }; });
     var auto = sub + taxes.reduce(function(a, t){ return a + t.amount; }, 0);
     return { sub: sub, taxes: taxes, auto: auto, total: e.override != null ? e.override : auto };
   }
@@ -1152,6 +1165,10 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
       $('apNoteWrap').style.display = approve || o.status === 'APPROVED' ? '' : 'none';
       $('apNote').value = approve ? '' : (o.staffNote || '');
       $('apEtaLabel').textContent = o.type === 'Takeaway' ? 'Ready for pickup in' : 'Delivered in about';
+      // online transfers: the cashier checks the money arrived before the order is confirmed
+      $('apPayWrap').hidden = !(approve && o.payment === 'Online transfer'); $('apPayOk').checked = false;
+      $('apPayText').textContent = '🏦 Online transfer: I have checked the payment arrived in the bank account' +
+        (o.proofAt ? ' (screenshot received ' + o.proofAt + ', see the chat)' : ' (no screenshot from the customer yet)');
       $('etaGrid').innerHTML = ETAS.map(function(e){ return '<button class="eta" type="button" data-eta="' + e + '">' + e + '</button>'; }).join('');
       ['edPicker', 'edCustom', 'edTaxForm'].forEach(function(p){ $(p).classList.remove('show'); });
       renderEditor(true);
@@ -1290,6 +1307,7 @@ body.signed-out .pause-banner,body.booting .pause-banner{display:none}
     var id = o.id, note = '', c = { p_lines: null, p_taxes: null, p_total: null };
     if (status === 'APPROVED'){
       if (!state.ed){ toast('Still loading, try again in a second'); return; }
+      if (!$('apPayWrap').hidden && !$('apPayOk').checked){ toast('🏦 Check the payment arrived, then tick the box before approving', 5000); return; }
       c = edCollect(); if (!c) return;
       note = $('apNote').value.trim();
     } else note = $('rjNote').value.trim();
