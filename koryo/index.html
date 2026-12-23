@@ -132,6 +132,10 @@ header,section,nav,main,.foot{position:relative;z-index:1}
 .qcard p{font-size:14px;margin-bottom:10px}
 .qcard .row{display:flex;gap:6px;flex-wrap:wrap}
 .q-empty{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
+.res-list{grid-column:1/-1;max-width:780px}
+.res-list .qcard{background:var(--panel)}
+.res-list .qcard.res-done{opacity:.6}
+.res-by{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
 
 .foot{padding:0 28px 28px;color:var(--muted);font-size:12px}
 
@@ -462,6 +466,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   <button class="tab" data-tab="APPROVED" type="button">Approved <i id="tApproved">0</i></button>
   <button class="tab" data-tab="ALL" type="button">All today <i id="tAll">0</i></button>
   <button class="tab tab-queries" data-tab="QUERIES" type="button">Queries <i id="tQueries">0</i></button>
+  <button class="tab" data-tab="RESERVATIONS" type="button">📅 Reservations <i id="tRes">0</i></button>
   <button class="tab" data-tab="CHATS" type="button">💬 Chats <i id="tChats">0</i></button>
   <div class="type-filter">
     <button class="chip active" data-type="ALL" type="button">All</button>
@@ -572,7 +577,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
   var ETAS = ['15 min','20 min','30 min','45 min','1 hour','1.5 hours'];
   var REASONS = ['Item not available','Kitchen is too busy','Outside our delivery area','Restaurant is closing','Other reason'];
   var POLL_MS = 10000;
-  var state = { orders: [], queries: [], tab: 'PENDING', type: 'ALL', known: null, soundOn: false, busy: false, again: false, waConnected: false, current: null, reason: '', info: null, stamp: '', running: false, ordering: { open: true }, chats: [], chat: null, unreadTotal: null, media: {} };
+  var state = { orders: [], queries: [], reservations: [], resNew: null, tab: 'PENDING', type: 'ALL', known: null, soundOn: false, busy: false, again: false, waConnected: false, current: null, reason: '', info: null, stamp: '', running: false, ordering: { open: true }, chats: [], chat: null, unreadTotal: null, media: {} };
   var sb = null, channel = null, pollTimer = null, infoTimer = null;
   var audioCtx = null, chimeTimer = null;
 
@@ -783,6 +788,7 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       channel = sb.channel('kitchen-' + RID)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: 'restaurant_id=eq.' + RID }, function(){ refresh(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'queries', filter: 'restaurant_id=eq.' + RID }, function(){ refresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'reservations', filter: 'restaurant_id=eq.' + RID }, function(){ refresh(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'chats', filter: 'restaurant_id=eq.' + RID }, function(){ refresh(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'restaurant_id=eq.' + RID }, function(p){
           var m = (p && p.new) || {};
@@ -807,7 +813,10 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     var cq = sb.from('chats').select('wa_phone,customer_name,human_mode,human_by_email,human_until,last_inbound_at,last_message_at,last_preview,unread,warnings,muted_at')
       .eq('restaurant_id', RID).gte('last_message_at', new Date(Date.now() - 36 * 3600e3).toISOString())
       .order('last_message_at', { ascending: false }).limit(60);
-    Promise.all([oq, qq, cq]).then(function(res){
+    // reservation requests from the bot: every open one, and today's done ones
+    var rq = sb.from('reservations').select('id,res_no,kind,created_at,customer_name,wa_phone,details,status,done_at,done_by_email')
+      .eq('restaurant_id', RID).or('status.eq.NEW,business_day.eq.' + day).order('id', { ascending: false }).limit(100);
+    Promise.all([oq, qq, cq, rq]).then(function(res){
       if (res[0].error) throw res[0].error;
       if (res[1].error) throw res[1].error;
       var prev = state.known;
@@ -819,6 +828,10 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
       }).map(function(o){ return o.id; });
       state.queries = (res[1].data || []).map(mapQuery);
       state.chats = res[2].error ? state.chats : (res[2].data || []);
+      if (!res[3].error) state.reservations = res[3].data || [];
+      var resNew = state.reservations.filter(function(r){ return r.status === 'NEW'; }).length;
+      if (state.resNew !== null && resNew > state.resNew) chime();
+      state.resNew = resNew;
       var unread = 0, unreadName = '';
       state.chats.forEach(function(c){ if (chatHuman(c) && c.unread > 0){ unread += c.unread; if (!unreadName) unreadName = c.customer_name; } });
       var newChat = state.unreadTotal !== null && unread > state.unreadTotal;
@@ -918,7 +931,9 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     $('waDot').className = 'dot ' + (state.waConnected ? 'on' : 'off');
     $('waTxt').textContent = state.waConnected ? 'WhatsApp on' : 'WhatsApp not connected';
 
+    $('tRes').textContent = state.reservations.filter(function(r){ return r.status === 'NEW'; }).length;
     if (state.tab === 'CHATS'){ $('orders').innerHTML = chatListHtml(); renderQueries(); return; }
+    if (state.tab === 'RESERVATIONS'){ $('orders').innerHTML = resListHtml(); renderQueries(); return; }
     var list = o.filter(function(x){
       if (state.type !== 'ALL' && x.type !== state.type) return false;
       if (state.tab === 'PENDING') return x.status === 'PENDING';
@@ -1326,6 +1341,22 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     }).catch(function(err){ toast('⚠️ ' + errText(err), 5000); refresh(); });
   }
 
+  /* ── Reservation requests: the bot gives the restaurant's number and logs who asked ── */
+  var RES_KIND = { table: '🍽️ Table reservation', decor: '🎉 Decor booking', event: '🎊 Event booking' };
+  function resListHtml(){
+    var list = state.reservations.slice().sort(function(a, b){ return (a.status === 'NEW' ? 0 : 1) - (b.status === 'NEW' ? 0 : 1) || b.id - a.id; });
+    if (!list.length) return '<div class="empty"><div class="big">No reservation requests</div>When a customer asks the bot for a table, decor or an event booking, it shows here so you can call them.</div>';
+    return '<div class="res-list">' + list.map(function(r){
+      var p = digits(r.wa_phone), done = r.status === 'DONE';
+      return '<div class="qcard' + (done ? ' res-done' : '') + '"><div class="q-top"><b>' + esc(RES_KIND[r.kind] || 'Reservation') + ' · ' + esc(r.customer_name) + '</b><span>' + esc(timeLabel(r.created_at)) + '</span></div>' +
+        '<p>' + esc(r.details) + '</p>' +
+        (done ? '<div class="res-by">✔ Done' + (r.done_by_email ? ' by ' + esc(r.done_by_email) : '') + (r.done_at ? ' at ' + esc(timeLabel(r.done_at)) : '') + '</div>' : '') +
+        '<div class="row"><button class="lnk" type="button" data-act="chat" data-phone="' + p + '" data-name="' + esc(r.customer_name) + '">💬 Message customer</button>' +
+        (/^920000000/.test(p) ? '' : '<a class="lnk" href="tel:+' + p + '">📞 Call ' + esc(prettyPhone(p)) + '</a>') +
+        (done ? '' : '<button class="lnk" type="button" data-act="resdone" data-id="' + r.id + '">✔ Done</button>') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
   /* ── Direct chat with the customer ── */
   function chatHuman(c){ return !!(c && c.human_mode && (!c.human_until || Date.parse(c.human_until) > Date.now())); }
   function chatListHtml(){
@@ -1586,6 +1617,14 @@ body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px
     if (act === 'reject') return askReject(t.dataset.id);
     if (act === 'print') return printOrder(t.dataset.id);
     if (act === 'chat') return openChat(t.dataset.phone, t.dataset.name);
+    if (act === 'resdone'){
+      t.disabled = true;
+      sb.rpc('resolve_reservation', { p_id: Number(t.dataset.id) }).then(function(res){
+        if (res.error || !res.data || !res.data.ok) throw (res.error || new Error('Could not update'));
+        toast('Reservation marked as done'); refresh();
+      }).catch(function(err){ t.disabled = false; toast('⚠️ ' + errText(err)); });
+      return;
+    }
     if (act === 'resend'){
       var ro = find(t.dataset.id); if (!ro) return;
       t.disabled = true;

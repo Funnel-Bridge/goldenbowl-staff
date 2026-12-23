@@ -105,6 +105,11 @@ td .itm-more{color:var(--muted);font-size:12px}
 .st-REJECTED,.st-CANCELLED{background:var(--bad-bg);color:var(--bad)} .st-OPEN{background:var(--warn-bg);color:var(--warn)} .st-RESOLVED{background:var(--ok-bg);color:var(--ok)}
 .resp{font-variant-numeric:tabular-nums;white-space:nowrap}
 .resp.slow{color:var(--warn)} .resp.vslow{color:var(--bad)}
+.said{font-size:13px;max-width:260px;line-height:1.35}
+.said .d{display:block}
+.ocard .said{max-width:none;margin-top:6px;color:var(--muted)}
+.kind{font-size:12px;white-space:nowrap}
+.ord button.ph{border-style:dashed}
 .empty{padding:60px 20px;text-align:center;color:var(--muted)}
 .empty b{display:block;font-family:var(--display);font-size:24px;color:var(--text);font-weight:600;margin-bottom:4px}
 .foot{padding:0 28px 28px;color:var(--muted);font-size:12px}
@@ -243,6 +248,21 @@ td .itm-more{color:var(--muted);font-size:12px}
       <option value="CANCELLED">Cancelled</option>
       <option value="PENDING">Pending</option>
     </select>
+    <select class="field" id="respSel" title="How long the kitchen took to answer the order">
+      <option value="ALL">Any response time</option>
+      <option value="fast">Answered within 5 min</option>
+      <option value="mid">Answered in 5 to 15 min</option>
+      <option value="slow">Answered after 15 min</option>
+      <option value="wait">Not answered yet</option>
+    </select>
+    <select class="field hide" id="kindSel">
+      <option value="ALL">Queries and reservations</option>
+      <option value="query">Customer queries</option>
+      <option value="table">Table reservations</option>
+      <option value="decor">Decor bookings</option>
+      <option value="event">Event bookings</option>
+    </select>
+    <div class="range" title="Only show what came in between these times of day"><span>Time</span><input class="field" type="time" id="tFrom"><span>to</span><input class="field" type="time" id="tTo"></div>
     <input class="field search" id="search" type="search" placeholder="Search name, phone, item or order number">
   </div>
 
@@ -261,21 +281,21 @@ td .itm-more{color:var(--muted);font-size:12px}
   <div class="bar">
     <div class="tabs">
       <button class="tab on" data-tab="orders" type="button">Orders <i id="tOrders">0</i></button>
-      <button class="tab" data-tab="queries" type="button">Customer queries <i id="tQueries">0</i></button>
+      <button class="tab" data-tab="queries" type="button">Queries and reservations <i id="tQueries">0</i></button>
     </div>
   </div>
 
   <main class="wrap">
     <div id="ordersView">
       <div class="tbl-box"><table>
-        <thead><tr><th>Order</th><th>Restaurant</th><th>Customer</th><th>Type</th><th>Items</th><th style="text-align:right">Total</th><th>Sent to kitchen</th><th>Kitchen decided</th><th>Response</th><th>Status</th></tr></thead>
+        <thead><tr><th>Order</th><th>Restaurant</th><th>Customer</th><th>Type</th><th>Items</th><th style="text-align:right">Total</th><th>Sent to kitchen</th><th>Kitchen decided</th><th>Response</th><th>Status</th><th>Staff said</th></tr></thead>
         <tbody id="oBody"></tbody>
       </table></div>
       <div class="cards" id="oCards"></div>
     </div>
     <div id="queriesView" class="hide">
       <div class="tbl-box"><table>
-        <thead><tr><th>Received</th><th>Restaurant</th><th>Customer</th><th>Question</th><th>Status</th><th>Resolved</th><th>Resolved by</th></tr></thead>
+        <thead><tr><th>Received</th><th>Restaurant</th><th>Customer</th><th>Type</th><th>Request</th><th>Status</th><th>Resolved</th><th>Resolved by</th></tr></thead>
         <tbody id="qBody"></tbody>
       </table></div>
       <div class="cards" id="qCards"></div>
@@ -297,7 +317,7 @@ td .itm-more{color:var(--muted);font-size:12px}
   var TZ = 'Asia/Karachi';
   var COLORS = { golden_bowl: 'var(--gb)', koryo: 'var(--koryo)' };
   var sb = null, timer = null;
-  var S = { access: null, rest: 'ALL', orders: [], queries: [], tab: 'orders', from: '', to: '', loading: false };
+  var S = { access: null, rest: 'ALL', orders: [], queries: [], res: [], tab: 'orders', from: '', to: '', loading: false };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -323,6 +343,28 @@ td .itm-more{color:var(--muted);font-size:12px}
     var h = Math.floor(m / 60); return h + ' h ' + (m % 60) + ' min';
   }
   function respMs(o){ return o.decided_at ? Date.parse(o.decided_at) - Date.parse(o.created_at) : null; }
+  // time of day in Pakistan, HH:MM, for the time filter (a range like 22:00 to 02:00 goes past midnight)
+  function hm(iso){ var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return (p.hour === '24' ? '00' : p.hour) + ':' + p.minute; }
+  function inTime(iso){
+    var a = $('tFrom').value, b = $('tTo').value; if (!a && !b) return true;
+    var t = hm(iso); a = a || '00:00'; b = b || '23:59';
+    return a <= b ? (t >= a && t <= b) : (t >= a || t <= b);
+  }
+  function respOk(o){
+    var v = $('respSel').value, r = respMs(o); if (v === 'ALL') return true;
+    if (v === 'wait') return o.status === 'PENDING';
+    if (r == null) return false;
+    return v === 'fast' ? r <= 300000 : v === 'mid' ? (r > 300000 && r <= 900000) : r > 900000;
+  }
+  // what the kitchen told the customer: the decision, the ready time or reason, and any note
+  function staffSaid(o){
+    var note = o.staff_note ? ' Note: “' + o.staff_note + '”' : '';
+    if (o.status === 'APPROVED') return 'Approved' + (o.eta ? ', ready in ' + o.eta : '') + '.' + note;
+    if (o.status === 'REJECTED') return 'Rejected' + (o.reject_reason ? ': ' + o.reject_reason : '') + '.' + note;
+    if (o.status === 'CANCELLED') return 'Cancelled by the customer.';
+    return 'No answer yet.';
+  }
+  function waitText(o){ return o.status === 'PENDING' ? 'waiting ' + dur(Date.now() - Date.parse(o.created_at)) : ''; }
   function restName(id){ var r = (S.access && S.access.restaurants || []).filter(function(x){ return x.id === id; })[0]; return r ? r.name : id; }
   function rtag(id){ return '<span class="rtag"><span class="sw" style="background:' + (COLORS[id] || 'var(--accent)') + '"></span>' + esc(restName(id)) + '</span>'; }
   function splitItems(s){
@@ -421,8 +463,20 @@ td .itm-more{color:var(--muted);font-size:12px}
                 : '<span class="ost paused">🔴 Paused' + (o.reopenAt ? ' until ' + esc(o.reopenAt) : '') + '</span>' +
                   (o.pausedBy ? '<span class="d">by ' + esc(o.pausedBy) + '</span>' : '') +
                   '<button type="button" class="go" data-ordopen="' + r.id + '">▶ Reopen</button>') +
+        '<button type="button" class="ph" data-grophone="' + r.id + '" title="The number the bot gives customers for table reservations and calls">📞 ' + (r.groPhone ? 'Reservations: ' + esc(r.groPhone) : 'Add reservation number') + '</button>' +
         '<a class="menu-lnk" href="../' + (r.id === 'golden_bowl' ? 'golden-bowl' : r.id) + '/menu/?from=owner">📋 Menu and taxes</a></div>';
     }).join('');
+  }
+  function setGroPhone(rid){
+    var r = (S.access.restaurants || []).filter(function(x){ return x.id === rid; })[0] || {};
+    var v = window.prompt('Phone number the bot gives customers for table reservations at ' + restName(rid) + ' (leave empty to remove):', r.groPhone || '');
+    if (v === null) return;
+    sb.rpc('set_gro_phone', { p_restaurant: rid, p_phone: v }).then(function(res){
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.ok) throw new Error((res.data && res.data.error) || 'Could not save');
+      toast(res.data.groPhone ? 'The bot now gives ' + res.data.groPhone + ' for reservations' : 'Reservation number removed');
+      refreshAccess();
+    }).catch(function(err){ toast('⚠️ ' + errText(err), 5000); });
   }
   function refreshAccess(){
     return sb.rpc('my_access').then(function(r){ if (!r.error && r.data){ S.access.restaurants = r.data.restaurants; S.access.today = r.data.today; renderOrdBar(); } });
@@ -444,9 +498,10 @@ td .itm-more{color:var(--muted);font-size:12px}
     if (!quiet) $('lastRefresh').textContent = 'Loading…';
     Promise.all([
       fetchAll('orders', '*'),
-      fetchAll('queries', '*')
+      fetchAll('queries', '*'),
+      fetchAll('reservations', '*').catch(function(){ return []; })
     ]).then(function(res){
-      S.orders = res[0]; S.queries = res[1];
+      S.orders = res[0]; S.queries = res[1]; S.res = res[2];
       render();
       $('lastRefresh').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) +
         ' · ' + (S.from === S.to ? dayLabel(S.from) : dayLabel(S.from) + ' to ' + dayLabel(S.to));
@@ -458,6 +513,7 @@ td .itm-more{color:var(--muted);font-size:12px}
   function filtered(){
     var st = $('statusSel').value, q = $('search').value.trim().toLowerCase(), qd = digits(q);
     return S.orders.filter(function(o){
+      if (!inTime(o.created_at) || !respOk(o)) return false;
       if (st !== 'ALL' && o.status !== st) return false;
       if (!q) return true;
       if (('#' + o.order_no) === q || String(o.order_no) === q) return true;
@@ -479,7 +535,7 @@ td .itm-more{color:var(--muted);font-size:12px}
   }
   function render(){
     var list = filtered().sort(function(a, b){ return Date.parse(b.created_at) - Date.parse(a.created_at); });
-    var all = S.orders;
+    var all = S.orders.filter(function(o){ return inTime(o.created_at); });
     var c = function(s){ return all.filter(function(o){ return o.status === s; }).length; };
     var approved = all.filter(function(o){ return o.status === 'APPROVED'; });
     var sales = approved.reduce(function(a, o){ return a + charged(o); }, 0);
@@ -487,7 +543,8 @@ td .itm-more{color:var(--muted);font-size:12px}
     var resp = decided.map(respMs).filter(function(x){ return x != null && x >= 0; });
     var avg = resp.length ? resp.reduce(function(a, b){ return a + b; }, 0) / resp.length : null;
     var within5 = resp.filter(function(x){ return x <= 300000; }).length;
-    var openQ = S.queries.filter(function(q){ return q.status === 'OPEN'; }).length;
+    var qAll = S.queries.filter(function(q){ return inTime(q.created_at); }), rAll = S.res.filter(function(x){ return inTime(x.created_at); });
+    var openQ = qAll.filter(function(q){ return q.status === 'OPEN'; }).length;
     $('kOrders').textContent = all.length;
     $('kOrdersSub').textContent = all.length ? money(all.reduce(function(a, o){ return a + (o.subtotal || 0); }, 0)) + ' ordered' : ' ';
     // rates are out of decided orders: waiting and customer cancelled orders are left out
@@ -503,15 +560,16 @@ td .itm-more{color:var(--muted);font-size:12px}
     $('kAov').textContent = approved.length ? 'Avg order ' + money(sales / approved.length) : ' ';
     $('kResp').textContent = avg == null ? '-' : dur(avg);
     $('kRespSub').textContent = resp.length ? Math.round(within5 / resp.length * 100) + '% within 5 min' : 'no decisions yet';
-    $('kQueries').textContent = S.queries.length;
-    $('kQueriesSub').textContent = openQ ? openQ + ' still open' : (S.queries.length ? 'all resolved' : ' ');
+    $('kQueries').textContent = qAll.length;
+    $('kQueriesSub').textContent = (openQ ? openQ + ' still open' : (qAll.length ? 'all resolved' : '')) + (rAll.length ? (openQ || qAll.length ? ' · ' : '') + rAll.length + ' reservation' + (rAll.length === 1 ? '' : 's') : '') || ' ';
     $('tOrders').textContent = list.length;
-    $('tQueries').textContent = S.queries.length;
+    var reqs = requests();
+    $('tQueries').textContent = reqs.length;
     $('subTitle').textContent = S.rest === 'ALL' ? 'All restaurants' : restName(S.rest);
 
     var multiDay = S.from !== S.to;
     if (!list.length){
-      $('oBody').innerHTML = '<tr><td colspan="10"><div class="empty"><b>No orders</b>Nothing matches this period and filter.</div></td></tr>';
+      $('oBody').innerHTML = '<tr><td colspan="11"><div class="empty"><b>No orders</b>Nothing matches this period and filter.</div></td></tr>';
       $('oCards').innerHTML = '<div class="empty"><b>No orders</b>Nothing matches this period and filter.</div>';
     } else {
       $('oBody').innerHTML = list.map(function(o){
@@ -527,8 +585,9 @@ td .itm-more{color:var(--muted);font-size:12px}
           '<td class="num">' + money(charged(o)) + totalNote(o) + '</td>' +
           '<td><span class="t">' + tm(o.created_at) + '</span></td>' +
           '<td><span class="t">' + (o.decided_at ? tm(o.decided_at) : o.cancelled_at ? tm(o.cancelled_at) : '') + '</span>' + (o.decided_by_email ? '<div class="d">' + esc(o.decided_by_email) + '</div>' : '') + '</td>' +
-          '<td><span class="resp ' + rc + '">' + (r == null ? '' : dur(r)) + '</span></td>' +
-          '<td><span class="badge st-' + o.status + '">' + o.status + '</span>' + (o.eta ? '<div class="d">ready in ' + esc(o.eta) + '</div>' : '') + '</td></tr>';
+          '<td><span class="resp ' + rc + '">' + (r == null ? esc(waitText(o)) : dur(r)) + '</span></td>' +
+          '<td><span class="badge st-' + o.status + '">' + o.status + '</span>' + (o.eta ? '<div class="d">ready in ' + esc(o.eta) + '</div>' : '') + '</td>' +
+          '<td class="said">' + esc(staffSaid(o)) + (o.decided_by_email ? '<span class="d">' + esc(o.decided_by_email) + '</span>' : '') + '</td></tr>';
       }).join('');
       $('oCards').innerHTML = list.map(function(o){
         var r = respMs(o);
@@ -537,29 +596,49 @@ td .itm-more{color:var(--muted);font-size:12px}
           '<div class="itm">' + esc(splitItems(o.items).map(function(i){ return (i.q ? i.q + ' ' : '') + i.name; }).join(', ')) + '</div>' +
           '<div class="times"><div><span>Sent to kitchen</span><b>' + (multiDay ? esc(dayLabel(o.business_day)) + ' ' : '') + tm(o.created_at) + '</b></div>' +
           '<div><span>' + (o.status === 'CANCELLED' ? 'Cancelled' : 'Decided') + '</span><b>' + (o.decided_at ? tm(o.decided_at) : o.cancelled_at ? tm(o.cancelled_at) : '-') + '</b></div>' +
-          '<div><span>Response</span><b>' + (r == null ? '-' : dur(r)) + '</b></div></div></div>';
+          '<div><span>Response</span><b>' + (r == null ? (waitText(o) || '-') : dur(r)) + '</b></div></div>' +
+          '<div class="said">💬 ' + esc(staffSaid(o)) + '</div></div>';
       }).join('');
     }
 
-    var qs = S.queries;
+    var qs = reqs;
     if (!qs.length){
-      $('qBody').innerHTML = '<tr><td colspan="7"><div class="empty"><b>No queries</b>No customer questions in this period.</div></td></tr>';
-      $('qCards').innerHTML = '<div class="empty"><b>No queries</b>No customer questions in this period.</div>';
+      $('qBody').innerHTML = '<tr><td colspan="8"><div class="empty"><b>Nothing here</b>No customer queries or reservation requests match this period and filter.</div></td></tr>';
+      $('qCards').innerHTML = '<div class="empty"><b>Nothing here</b>No customer queries or reservation requests match this period and filter.</div>';
     } else {
       $('qBody').innerHTML = qs.map(function(q){
         return '<tr class="qrow"><td><span class="t">' + tm(q.created_at) + '</span>' + (multiDay ? '<div class="d">' + esc(dayLabel(q.business_day)) + '</div>' : '') + '</td><td>' + rtag(q.restaurant_id) + '</td>' +
           '<td>' + esc(q.customer_name) + '<div class="d"><a href="https://wa.me/' + digits(q.wa_phone) + '" target="_blank" rel="noopener">' + esc(prettyPhone(q.wa_phone)) + '</a></div></td>' +
-          '<td style="max-width:420px">' + esc(q.inquiry) + '</td><td><span class="badge st-' + q.status + '">' + q.status + '</span></td>' +
-          '<td><span class="t">' + (q.resolved_at ? tm(q.resolved_at) : '') + '</span>' + (q.resolved_at ? '<div class="d">after ' + dur(Date.parse(q.resolved_at) - Date.parse(q.created_at)) + '</div>' : '') + '</td>' +
-          '<td class="d">' + esc(q.resolved_by_email) + '</td></tr>';
+          '<td class="kind">' + esc(KIND[q.kind]) + '</td>' +
+          '<td style="max-width:420px">' + esc(q.text) + '</td><td><span class="badge st-' + (q.open ? 'OPEN' : 'RESOLVED') + '">' + (q.open ? (q.kind === 'query' ? 'OPEN' : 'NEW') : (q.kind === 'query' ? 'RESOLVED' : 'DONE')) + '</span></td>' +
+          '<td><span class="t">' + (q.closed_at ? tm(q.closed_at) : '') + '</span>' + (q.closed_at ? '<div class="d">after ' + dur(Date.parse(q.closed_at) - Date.parse(q.created_at)) + '</div>' : '') + '</td>' +
+          '<td class="d">' + esc(q.closed_by) + '</td></tr>';
       }).join('');
       $('qCards').innerHTML = qs.map(function(q){
-        return '<div class="ocard"><div class="r1"><b>' + esc(q.customer_name) + '</b>' + rtag(q.restaurant_id) + '<span class="badge st-' + q.status + '">' + q.status + '</span></div>' +
-          '<div class="itm" style="color:var(--text)">' + esc(q.inquiry) + '</div>' +
+        return '<div class="ocard"><div class="r1"><b>' + esc(q.customer_name) + '</b>' + rtag(q.restaurant_id) + '<span class="badge st-' + (q.open ? 'OPEN' : 'RESOLVED') + '">' + (q.open ? (q.kind === 'query' ? 'OPEN' : 'NEW') : (q.kind === 'query' ? 'RESOLVED' : 'DONE')) + '</span></div>' +
+          '<div class="d">' + esc(KIND[q.kind]) + '</div>' +
+          '<div class="itm" style="color:var(--text)">' + esc(q.text) + '</div>' +
           '<div class="r2"><span class="d">' + (multiDay ? esc(dayLabel(q.business_day)) + ' ' : '') + tm(q.created_at) + '</span>' +
           '<a class="lnk" href="https://wa.me/' + digits(q.wa_phone) + '" target="_blank" rel="noopener">💬 ' + esc(prettyPhone(q.wa_phone)) + '</a></div></div>';
       }).join('');
     }
+  }
+
+  // customer queries and reservation requests in one list, filtered by type, time of day and the search box
+  var KIND = { query: '❓ Customer query', table: '🍽️ Table reservation', decor: '🎉 Decor booking', event: '🎊 Event booking' };
+  function requests(){
+    var k = $('kindSel').value, q = $('search').value.trim().toLowerCase(), qd = digits(q);
+    var list = S.queries.map(function(x){ return { kind: 'query', created_at: x.created_at, business_day: x.business_day, restaurant_id: x.restaurant_id, customer_name: x.customer_name,
+                  wa_phone: x.wa_phone, text: x.inquiry, open: x.status === 'OPEN', closed_at: x.resolved_at, closed_by: x.resolved_by_email }; })
+      .concat(S.res.map(function(x){ return { kind: x.kind, created_at: x.created_at, business_day: x.business_day, restaurant_id: x.restaurant_id, customer_name: x.customer_name,
+                  wa_phone: x.wa_phone, text: x.details, open: x.status === 'NEW', closed_at: x.done_at, closed_by: x.done_by_email }; }));
+    return list.filter(function(x){
+      if (k !== 'ALL' && x.kind !== k) return false;
+      if (!inTime(x.created_at)) return false;
+      if (!q) return true;
+      if ((x.customer_name + ' ' + x.text + ' ' + KIND[x.kind] + ' ' + restName(x.restaurant_id)).toLowerCase().indexOf(q) >= 0) return true;
+      return qd.length >= 4 && digits(x.wa_phone).indexOf(qd) >= 0;
+    }).sort(function(a, b){ return Date.parse(b.created_at) - Date.parse(a.created_at); });
   }
 
   function topReason(all){
@@ -673,14 +752,14 @@ td .itm-more{color:var(--muted);font-size:12px}
   /* ── CSV ── */
   function csv(){
     var head = ['Order number', 'Restaurant', 'Business day', 'Customer', 'WhatsApp', 'Contact phone', 'Type', 'Address', 'Items', 'Subtotal (Rs)', 'Notes',
-      'Status', 'Sent to kitchen', 'Kitchen decided', 'Response (minutes)', 'Ready in', 'Reject reason', 'Decided by', 'Edited at', 'Cancelled at', 'WhatsApp update', 'Total charged (Rs)', 'Kitchen note', 'Tax (Rs)', 'Taxes', 'Discount or extra (Rs)', 'Changed by kitchen'];
+      'Status', 'Sent to kitchen', 'Kitchen decided', 'Response (minutes)', 'Ready in', 'Reject reason', 'Decided by', 'Edited at', 'Cancelled at', 'WhatsApp update', 'Total charged (Rs)', 'Kitchen note', 'Tax (Rs)', 'Taxes', 'Discount or extra (Rs)', 'Changed by kitchen', 'Staff said'];
     var rows = filtered().sort(function(a, b){ return Date.parse(a.created_at) - Date.parse(b.created_at); }).map(function(o){
       var r = respMs(o);
       return [o.order_no, restName(o.restaurant_id), o.business_day, o.customer_name, prettyPhone(o.wa_phone), o.contact_phone, o.order_type, o.address, o.items, o.subtotal, o.notes,
         o.status, stamp(o.created_at), stamp(o.decided_at), r == null ? '' : (r / 60000).toFixed(1), o.eta, o.reject_reason, o.decided_by_email, stamp(o.edited_at), stamp(o.cancelled_at), o.wa_status, charged(o), o.staff_note || '',
         (o.taxes || []).reduce(function(a, t){ return a + Number(t.amount || 0); }, 0),
         (o.taxes || []).map(function(t){ return (t.label || t.name) + ' ' + t.amount; }).join('; '),
-        Number(o.adjustment || 0), o.staff_edited_by || ''];
+        Number(o.adjustment || 0), o.staff_edited_by || '', staffSaid(o)];
     });
     var text = [head].concat(rows).map(function(row){
       return row.map(function(v){ v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',');
@@ -697,11 +776,15 @@ td .itm-more{color:var(--muted);font-size:12px}
   document.addEventListener('click', function(e){
     var op = e.target.closest('[data-ordpause],[data-ordopen]');
     if (op){ return op.dataset.ordopen ? setOrdering(op.dataset.ordopen, true) : setOrdering(op.dataset.ordpause, false, Number(op.dataset.min) || null); }
+    var gp = e.target.closest('[data-grophone]');
+    if (gp) return setGroPhone(gp.dataset.grophone);
     var b = e.target.closest('[data-rest]');
     if (b){ S.rest = b.dataset.rest; document.querySelectorAll('[data-rest]').forEach(function(x){ x.classList.toggle('on', x === b); }); return load(); }
     var t = e.target.closest('.tab');
     if (t){ S.tab = t.dataset.tab; document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x === t); });
-      $('ordersView').classList.toggle('hide', S.tab !== 'orders'); $('queriesView').classList.toggle('hide', S.tab !== 'queries'); return; }
+      $('ordersView').classList.toggle('hide', S.tab !== 'orders'); $('queriesView').classList.toggle('hide', S.tab !== 'queries');
+      ['statusSel', 'respSel'].forEach(function(id){ $(id).classList.toggle('hide', S.tab !== 'orders'); }); $('kindSel').classList.toggle('hide', S.tab !== 'queries');
+      return; }
     var row = e.target.closest('[data-oid]');
     if (row && !e.target.closest('a')) return openOrder(row.dataset.oid);
   });
@@ -709,6 +792,7 @@ td .itm-more{color:var(--muted);font-size:12px}
   $('dFrom').addEventListener('change', function(){ setPeriod(); load(); });
   $('dTo').addEventListener('change', function(){ setPeriod(); load(); });
   $('statusSel').addEventListener('change', render);
+  ['respSel', 'kindSel', 'tFrom', 'tTo'].forEach(function(id){ $(id).addEventListener('change', render); });
   $('search').addEventListener('input', render);
   $('refreshBtn').addEventListener('click', function(){ load(); });
   // Demo: sample Golden Bowl orders that never message anyone; Clear removes every restaurant's demo orders
